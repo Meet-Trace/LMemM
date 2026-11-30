@@ -61,42 +61,61 @@ def _fourcc(s):
     return int.from_bytes(s.encode(), "big")
 
 
-_keep = []      # ctypes callbacks must outlive the registration
-_hot = {"callback": None, "installed": False}     # one registration for the whole process
+_carbon.GetEventParameter.argtypes = [c_void_p,c_uint32,c_uint32,c_void_p,c_uint32,c_void_p,c_void_p]
+_carbon.GetEventParameter.restype = c_int32
+_keep = []
+_hot = {"callback": None, "installed": False}
+_assistant_hot = {"callback": None, "installed": False}
+_event_handler_installed = False
+ASSISTANT_HOTKEY_LABEL = "⌃⌥Space"
 
 
 def release_hotkey():
-    """Stop calling the current callback (the key stays registered; the next register_hotkey()
-    just points it somewhere else). First-run setup uses ⌃⌥N, then hands it to the tracker."""
     _hot["callback"] = None
 
 
-def register_hotkey(callback):
-    """Call callback() whenever ⌃⌥N is pressed anywhere. Returns True on success. Safe to call
-    again later in the same process (setup, then the tracker): the key is registered once."""
-    _hot["callback"] = callback
-    if _hot["installed"]:
-        return True
+def release_assistant_hotkey():
+    _assistant_hot["callback"] = None
 
-    def handler(_call, _event, _data):
-        try:
-            if _hot["callback"]:
-                _hot["callback"]()
-        except Exception as e:                      # never let it kill the event loop
-            print(f"  ! hotkey: {e}", flush=True)
-        return 0
-    cb = _HANDLER(handler)
-    _keep.append(cb)
-    spec = _EventTypeSpec(_fourcc("keyb"), 5)           # kEventClassKeyboard, kEventHotKeyPressed
+
+def _register_shortcut(callback,key_id,key_code,state):
+    global _event_handler_installed
+    state["callback"] = callback
+    if state["installed"]:return True
     target = _carbon.GetApplicationEventTarget()
-    if _carbon.InstallEventHandler(target, cb, 1, ctypes.byref(spec), None, None) != 0:
-        return False
+    if not _event_handler_installed:
+        def handler(_call,event,_data):
+            hot_id = _EventHotKeyID()
+            if _carbon.GetEventParameter(event,_fourcc("----"),_fourcc("hkid"),None,
+                    ctypes.sizeof(hot_id),None,ctypes.byref(hot_id)) != 0:
+                return -9874
+            if hot_id.signature != _fourcc("LMem") or hot_id.id not in (1,2):return -9874
+            selected = _hot if hot_id.id == 1 else _assistant_hot
+            try:
+                if selected["callback"]:selected["callback"]()
+            except Exception as error:
+                print(f"  ! hotkey: {error}",flush=True)
+            return 0
+        cb = _HANDLER(handler)
+        spec = _EventTypeSpec(_fourcc("keyb"),5)
+        if _carbon.InstallEventHandler(target,cb,1,ctypes.byref(spec),None,None) != 0:return False
+        _keep.append(cb);_event_handler_installed = True
     ref = c_void_p()
-    ok = _carbon.RegisterEventHotKey(HOTKEY_CODE, HOTKEY_MODS, _EventHotKeyID(_fourcc("LMem"), 1),
-                                     target, 0, ctypes.byref(ref)) == 0
-    _keep.append(ref)
-    _hot["installed"] = ok
+    ok = _carbon.RegisterEventHotKey(key_code,HOTKEY_MODS,_EventHotKeyID(_fourcc("LMem"),key_id),
+                                     target,0,ctypes.byref(ref)) == 0
+    if ok:_keep.append(ref)
+    state["installed"] = ok
     return ok
+
+
+def register_hotkey(callback):
+    """Existing ⌃⌥N note shortcut, safely rebound from setup to tracker."""
+    return _register_shortcut(callback,1,HOTKEY_CODE,_hot)
+
+
+def register_assistant_hotkey(callback):
+    """⌃⌥Space opens retrieval; no key monitoring or screen reading."""
+    return _register_shortcut(callback,2,49,_assistant_hot)
 
 
 _started = []

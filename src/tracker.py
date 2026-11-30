@@ -561,11 +561,7 @@ class Tracker:
         site = re.sub(r"^https?://", "", url or "").split("/")[0] or None
         title = tab_title or f["window"]
 
-        skip = ("password manager" if f["bundle_id"] in config.BUILTIN_SKIP_APPS
-                else "an app you never remember" if f["bundle_id"] in config.SKIP_APPS
-                else "private window" if private or config.SKIP_TITLES.search(title or "")
-                else "sensitive site" if url and config.SKIP_SITES.search(url)
-                else None)
+        skip = macos.privacy_reason(f, (url, tab_title, private))
         self.skipped_place = (f["app"], f["window"]) if skip else None     # the pill wears a lock here
         self.skip_kind = "private" if skip else None
         if skip:
@@ -576,14 +572,14 @@ class Tracker:
 
         display, frame = macos.display_for(f["bounds"])
         size = frame.size
-        inputs, pointer = macos.input_ages(), macos.pointer_on(frame)
+        inputs = macos.input_ages()
         ts = datetime.now().strftime("%Y%m%d-%H%M%S")
         data_dir = config.paths().data_dir
         if ts in self.frames or os.path.exists(os.path.join(data_dir, ts + ".jpg")):
             return None                  # two captures in one second
         capture_start_ns = time.monotonic_ns()
         started = time.perf_counter()
-        shot = macos.grab(display) or macos.grab_with_screencapture(display)   # in memory: no files
+        shot = macos.grab(display, window_id=f.get("win_id")) or macos.grab_with_screencapture(display, window_id=f.get("win_id"))   # in memory: no files
         self.timed("capture", started)
         capture_end_ns = time.monotonic_ns()
         if shot is None:
@@ -596,27 +592,27 @@ class Tracker:
             shot.release()
             self.trigger("app_switch" if after["pid"] != f["pid"] else "window_change")
             return None
-        if trigger == "note":
-            if after is None or any(after.get(key) != f.get(key) for key in ("app", "bundle_id", "window", "bounds")):
-                shot.release()
-                self.trigger("window_change")
-                return None
-            # a tab can switch without changing the containing window's id/title
-            if macos.browser_info(f["app"]) != (url, tab_title, private):
-                shot.release()
-                self.trigger("tab_change")
-                return None
+        if after is None or any(after.get(key) != f.get(key) for key in ("pid", "win_id", "app", "bundle_id", "window", "bounds")):
+            shot.release()
+            self.trigger("window_change")
+            return None
+        # Every capture must revalidate: a private tab can replace a public tab mid-grab.
+        if macos.browser_info(f["app"]) != (url, tab_title, private) or macos.privacy_reason(after, (url, tab_title, private)):
+            shot.release()
+            self.trigger("tab_change")
+            return None
         meta = {
             "ts": ts, "iso": datetime.now().isoformat(timespec="seconds"),
             "app": f["app"], "bundle_id": f["bundle_id"], "window": f["window"],
             "pid": f["pid"], "win_id": f["win_id"],
             "url": url, "site": site, "tab_title": tab_title,
-            "screen": {"w": int(size.width), "h": int(size.height)}, "display": display,
+            "screen": {"w": shot.width, "h": shot.height}, "display": display,
             "image": ts + ".jpg",       # the thumbnail's name, if this frame ends up kept
             "trigger": trigger, "pinned": pinned, "session": self.session,
             "place": ax.key(f["app"], ax.read(f["pid"], f["app"])),
-            "inputs": inputs, "pointer": pointer,
-            "window_region": visible_window_region(f["bounds"], macos.display_bounds(display)),
+            "inputs": inputs, "pointer": None,
+            "window_region": [0.0, 0.0, 1.0, 1.0],
+            "capture_scope": "window", "browser_private": False if f["app"] in config.BROWSERS else None,
             "capture_start_offset_ns": capture_start_ns - self.origin_ns,
             "capture_end_offset_ns": capture_end_ns - self.origin_ns,
         }
@@ -997,6 +993,14 @@ class Tracker:
                 self.set_now((f["app"], f["window"]), None)
             self.last_widget_refresh = 0.0
             return
+        if macos.privacy_reason(f):
+            self.ocr_apps.pop(f["app"], None)
+            self.quick_seq += 1
+            with self.lock:
+                self.ax_now = None
+                self.set_now((f["app"], None), None)
+            self.last_widget_refresh = 0.0
+            return
         url, tab_title, _private = macos.browser_info(f["app"])
         meta = {"app": f["app"], "bundle_id": f["bundle_id"], "window": f["window"], "url": url,
                 "site": re.sub(r"^https?://", "", url or "").split("/")[0] or None, "tab_title": tab_title,
@@ -1047,13 +1051,15 @@ class Tracker:
                 meta = dict(self.ocr_apps.get(app) or {})
                 if not f or f["app"] != app or not meta or not f["bounds"]:
                     continue
-                cg = macos.grab_strip(f["bounds"], 240)
+                if macos.privacy_reason(f):
+                    continue
+                cg = macos.grab_strip(f["bounds"], 240, window_id=f.get("win_id"))
                 if cg is None:
                     continue
                 import Quartz
                 res = resolver.resolve_image(meta, cg, Quartz.CGImageGetWidth(cg), Quartz.CGImageGetHeight(cg), fast=True)
                 st = identity.quick_state(meta, res)
-                if seq != self.quick_seq:
+                if macos.privacy_reason(macos.front()) or seq != self.quick_seq:
                     continue
                 with self.lock:
                     # the rules for a full capture read the header by its position; on a cropped
@@ -1093,6 +1099,10 @@ class Tracker:
                 if app is None:
                     continue
                 pid, name = app.processIdentifier(), app.localizedName()
+                if getattr(self, "manual_paused", False) or macos.privacy_reason({"app": name, "bundle_id": app.bundleIdentifier()}):
+                    with self.lock:
+                        self.ax_now = {"pid": pid, "key": None, "item": None}
+                    continue
                 named = self.trail_state(app.bundleIdentifier(), name) if apps.watched(self.watch_apps, app.bundleIdentifier()) else None
                 if named is not None:               # the event trail read the chat's exact name from the app
                     if (pid, named["target"]) != last:
@@ -1105,18 +1115,17 @@ class Tracker:
                     continue
                 sig = ax.read(pid, name)
                 key = ax.key(name, sig)
-                page = (sig["doc"], sig["title"]) if sig and not key and sig["doc"] and name in config.BROWSERS else None
+                is_browser = name in config.BROWSERS
+                page = (sig["doc"], sig["title"]) if sig and sig["doc"] and is_browser else None
                 if (pid, key, page) == last:
                     continue
                 last = (pid, key, page)
                 with self.lock:
-                    if key:
-                        item = identity.find_place(self.items, key, sig["label"])
-                        self.ax_now = {"pid": pid, "key": key, "item": item} if item else None
-                    elif page:
-                        st = identity.page_state(name, *page)      # the same identity a capture would give it
-                        self.ax_now = ({"pid": pid, "key": None, "item": identity.find_item(self.items, st)}
-                                       if st else None)
+                    item, decided = identity.ax_item(self.items, name, sig, key, is_browser)
+                    if item:
+                        self.ax_now = {"pid": pid, "key": key, "item": item}
+                    elif decided:
+                        self.ax_now = {"pid": pid, "key": None, "item": None}   # a page you have no notes on
                     else:
                         self.ax_now = None
                 self.last_widget_refresh = 0.0
@@ -1367,6 +1376,21 @@ class Tracker:
             finally:
                 self.q.task_done()
 
+    def retained_capture_allowed(self,meta):
+        """Recheck newly captured frames before OCR and shared evidence retention.
+
+        Legacy on-disk import fixtures lack capture_scope and keep their existing
+        path. Every new native frame carries the isolated-window scope marker.
+        """
+        if meta.get("capture_scope") != "window":return True
+        if not self.running or self.manual_paused or self.paused or any(self.flags.values()):return False
+        if not apps.watched(self.watch_apps,meta.get("bundle_id")):return False
+        is_browser = meta.get("app") in config.BROWSERS or meta.get("bundle_id") in macos.BROWSER_IDS
+        probe = macos.browser_info(meta.get("app")) if is_browser else (meta.get("url"),meta.get("tab_title"),False)
+        if is_browser and (meta.get("browser_private") is not False or probe != (meta.get("url"),meta.get("tab_title"),False)):
+            return False
+        return macos.privacy_reason(meta,probe) is None
+
     def handle(self, meta_path, meta, trigger, pinned):
         started = time.perf_counter()
         now = time.mktime(time.strptime(meta["ts"], "%Y%m%d-%H%M%S"))
@@ -1376,6 +1400,7 @@ class Tracker:
         last = self.last_frame
         sig = (meta.get("app"), meta.get("window"), meta.get("url"))
         try:
+            if not self.retained_capture_allowed(meta):return
             # pixels first: an unchanged screen of the same window needs no OCR at all
             change = activity.diff(last["img"], img) if last is not None and last["sig"] == sig else None
             if change is not None and not change["regions"] and not pinned:
@@ -1387,10 +1412,11 @@ class Tracker:
                 res = self.read(meta_path, meta, frame, last, change, pinned)
                 st = understand.describe(res, meta)
             self.interval_cap = (config.BACKOFF_CAP_CHAT if st["kind"] in CHATTY else config.BACKOFF_CAP)
-            content = self.screen_content(res, meta, now, fresh=res is not (last or {}).get("res"))
-
-            # OCR ran outside the memory lock so note saves never wait for Vision
+            # OCR stays outside the lock; only the bounded merge and retention
+            # share the final gate so private transitions cannot enter Observation/Moment history.
             with self.lock:
+                if not self.retained_capture_allowed(meta):return
+                content = self.screen_content(res, meta, now, fresh=res is not (last or {}).get("res"))
                 self.remember(meta, trigger, pinned, now, img, last, change, res, st, content, frame)
         finally:
             if frame is not None:

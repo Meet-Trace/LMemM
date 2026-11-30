@@ -1,8 +1,43 @@
 import json,os,sys,tempfile,threading,time,unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 from semantic_memory.assistant_answer import ProviderRequest,Reference
-from semantic_memory.codex_answer_provider import CodexAnswerProvider,command
+from semantic_memory.codex_answer_provider import CodexAnswerProvider,command,find_codex
+
+
+class DiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.home=Path(self.tmp.name)
+        self.env=patch.dict(os.environ,{'PATH':'/usr/bin:/bin:/usr/sbin:/sbin',
+            'LMEMM_NO_CODEX':'','LMEMM_CODEX_PATH':''});self.env.start();self.addCleanup(self.env.stop)
+        self.h=patch('pathlib.Path.home',return_value=self.home);self.h.start();self.addCleanup(self.h.stop)
+    def binary(self,path,version='0.167.1',signed_in=True):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text('#!'+sys.executable+'\nimport sys\n'
+            'if "--version" in sys.argv: print("codex-cli '+version+'");sys.exit(0)\n'
+            'if sys.argv[1:]==["login","status"]: print('+repr('Logged in using ChatGPT' if signed_in else 'Not signed in')+');sys.exit(0)\n'
+            'raise SystemExit("No inference permitted in discovery tests")\n')
+        path.chmod(0o700);return str(path)
+    def native(self,version='0.167.1',signed_in=True):
+        return self.binary(self.home/'.nvm/versions/node/v20.20.1/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex',version,signed_in)
+    def test_clean_path_discovers_supported_nvm_native_binary_without_node_on_path(self):
+        native=self.native()
+        self.assertEqual(find_codex(),native)
+        self.assertEqual(CodexAnswerProvider().binary,native)
+    def test_old_path_binary_does_not_shadow_supported_native_install(self):
+        old=self.binary(self.home/'bin/codex','0.167.0-alpha.4.1')
+        native=self.native()
+        os.environ['PATH']=str(Path(old).parent)
+        self.assertEqual(find_codex(),native)
+    def test_explicit_unsupported_binary_is_rejected_without_silent_fallback(self):
+        self.native();os.environ['LMEMM_CODEX_PATH']=self.binary(self.home/'explicit','0.100.0')
+        self.assertEqual(find_codex(),os.environ['LMEMM_CODEX_PATH'])
+        with self.assertRaisesRegex(ValueError,'Update Codex'):CodexAnswerProvider()
+    def test_discovered_binary_still_requires_chatgpt_sign_in(self):
+        self.native(signed_in=False)
+        with self.assertRaisesRegex(ValueError,'Sign in'):CodexAnswerProvider()
 
 
 class CodexProviderTests(unittest.TestCase):

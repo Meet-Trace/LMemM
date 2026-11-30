@@ -56,6 +56,22 @@ def main():
                 (TextSpan('visible',text),),service.policy.revision),service.policy)
             index_source(service.store,result.source_id)
             fixtures.append(dict(binding=binding,saved=dict(source_id=result.source_id),original=str(original.resolve())))
+            # Invented producer-shaped data exercises the bridge without capture.
+            from moments import Moment
+            from moment_store import MomentStore
+            from semantic_memory.live_bridge import write_private_json
+            from semantic_memory.assistant_memory_bridge import digest as moment_digest
+            started=time.time()-5;visit='acceptance'+str(int(started))+'-1'
+            moment=Moment(visit+'.0',visit,0,started,started+65,'redwood-synthetic',
+                app='Visual Studio Code',bundle_id='com.microsoft.VSCode',kind='code_file',
+                target=str(original.resolve()),ref='Visual Studio Code|code_file|'+str(original.resolve()),
+                n_frames=5,digest={'terms':['redwood','acceptance'],'identifiers':['redwood-acceptance.txt'],
+                    'lines':[text],'text_hash':'synthetic'})
+            MomentStore(directory=str(Path(config.paths().memory_dir)/'moments')).append(moment)
+            write_private_json(Path(config.paths().semantic_dir)/'assistant-moment-goals.json',
+                {'moments':[{'id':moment.id,'record_digest':moment_digest(moment.to_dict())}], 'models':{'synthetic (purpose)':{
+                    'groups':[[0]],'goals':[{'moment_id':moment.id,
+                        'goal':'Verify Redwood source inspection before saving the reviewed draft'}]}}})
         finally:service.close()
 
         app=dictation.start_app()

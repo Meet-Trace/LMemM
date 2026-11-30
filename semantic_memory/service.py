@@ -52,6 +52,9 @@ class MemoryService:
         self.service_epoch=secrets.token_hex(16)
         try:
             self.store=SemanticStore(self.directory/'memory.sqlite')
+            from .assistant_memory_bridge import MomentBridge
+            self.store.assistant_memory_bridge=MomentBridge(
+                self.directory.parent/'memory'/'moments',self.directory/'assistant-moment-goals.json',clock=self.clock)
             with self.store.transaction() as c:
                 c.execute("DELETE FROM meta WHERE key='memory_paused' AND value='Stopped'")
             self.store.connection.execute('PRAGMA temp_store=MEMORY')
@@ -496,6 +499,7 @@ class MemoryService:
                          model_install=self.install_state,model_install_message=self.install_message,
                          model_install_percent=getattr(self.runtime,'progress',None),model_install_seconds=elapsed)
             value.update(service_epoch=self.service_epoch,policy_revision=revision(c),index_generation=generation['id'] if generation else None)
+            value['memory_bridge_revision']=self.store.assistant_memory_bridge.revision()
             value['focus_blocker']=self.focus_reason
             value['capture_blocker']=getattr(self.bridge,'last_reject',None) if self.bridge else None
             value['browser_paired']=bool(self.capabilities.get('browsers'))

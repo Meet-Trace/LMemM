@@ -6,11 +6,19 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import sys
+import subprocess
 from semantic_memory.runtime_environment import worker_argv, standalone_resources
 from semantic_memory.data_import import import_legacy_data
 
 
 class StandalonePathTests(unittest.TestCase):
+    def test_packaged_assistant_workers_expose_help_without_starting_capture(self):
+        entry=Path(__file__).resolve().parents[1]/'packaging/app_main.py'
+        for worker in ('assistant-check','assistant-acceptance'):
+            result=subprocess.run([sys.executable,str(entry),'--lmemm-worker',worker,'--help'],
+                capture_output=True,text=True,timeout=10)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn('--data',result.stdout)
     def test_dock_launch_can_find_installed_ollama_without_shell_path(self):
         from semantic_memory.model_setup import ollama_binary
         with patch('semantic_memory.model_setup.shutil.which',return_value=None),patch('semantic_memory.model_setup.os.access',return_value=True),patch.object(Path,'is_file',lambda p:str(p)=='/Applications/Ollama.app/Contents/Resources/ollama'):

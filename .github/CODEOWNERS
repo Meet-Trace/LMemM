@@ -1,0 +1,30 @@
+# Last matching rule wins. Both handles confirmed by the founders.
+# GitHub requests reviewers; repository rules must separately require approval.
+* @DivSeth @adityakhuntia
+/semantic_memory/ @DivSeth
+/src/assistant*.py @DivSeth
+/tests/test_assistant*.py @DivSeth
+/tests/test_answer_runtime.py @DivSeth
+/tests/test_codex_answer_provider.py @DivSeth
+/scripts/check_assistant*.py @DivSeth
+/scripts/check_live_answer.py @DivSeth
+/src/activity*.py @adityakhuntia
+/src/moments.py @adityakhuntia
+/src/moment_store.py @adityakhuntia
+/tests/activity*.py @adityakhuntia
+/tests/test_activity*.py @adityakhuntia
+/tests/test_moments.py @adityakhuntia
+/trace_v2/ @adityakhuntia
+/experiments/moment_goals/ @adityakhuntia
+/tests/test_v2*.py @adityakhuntia
+# Shared authorization, persistence, integration and disclosure boundaries.
+/semantic_memory/store.py @DivSeth @adityakhuntia
+/semantic_memory/grants.py @DivSeth @adityakhuntia
+/semantic_memory/service.py @DivSeth @adityakhuntia
+/semantic_memory/assistant_memory_bridge.py @DivSeth @adityakhuntia
+/tests/test_assistant_memory_bridge.py @DivSeth @adityakhuntia
+/packaging/ @DivSeth @adityakhuntia
+/setup.py @DivSeth @adityakhuntia
+/.github/ @DivSeth @adityakhuntia
+/CONTRIBUTING.md @DivSeth @adityakhuntia
+/docs/ @DivSeth @adityakhuntia

@@ -1,13 +1,16 @@
 # LMemM — Large Memory Model (prototype)
 
+Current capabilities, limits and test-candidate instructions: [Trace current build](docs/current-build.md). Contributor/review workflow: [CONTRIBUTING](CONTRIBUTING.md).
+
 A memory layer for your Mac. LMemM watches what you work on and keeps **one memory
 entry per thing** — an email draft, a doc, a chat, a code file, a page — with what
 you did there (typing, reading, receiving, focus) and what it was about. Press
 **⌃⌥N** anywhere to say a note about the thing in front of you; it becomes a
 **pending edit** that comes back when you reopen that thing.
 
-Everything runs on your Mac: capture, OCR (Apple Vision), activity rules and speech
-recognition. Normal tracking uses no model or server. The experimental semantic
+Capture, OCR (Apple Vision), activity rules and speech recognition run on your Mac.
+The optional Ask Trace answer uses external OpenAI inference through signed-in Codex,
+only after its full context preview and explicit per-request Send. Normal tracking uses no model or server. The experimental semantic
 benchmark is separate and remains disabled in capture.
 
 ## Setup (once)
@@ -67,7 +70,7 @@ open dist/LMemM.app
 
 Builds a menu-bar app (no Dock icon) with py2app in alias mode: it runs this repository's code and keeps
 `data/` here, so `git pull` updates it. Grant Screen Recording and the other permissions to **LMemM**
-itself. `./build_app.sh --standalone` bundles the code (data then lives inside the bundle; not for daily use yet).
+itself. `./build_app.sh --standalone` bundles the code; standalone data lives in `~/Library/Application Support/LMemM/data`, outside the signed bundle. Use isolated build outputs for test candidates; the script removes existing build/dist outputs.
 
 `./update_app.sh [branch]` switches this repo to a branch (default `main`), quits the running app, rebuilds only
 if packaging changed, and reopens it. Use it to test a PR or to pick up a merge.

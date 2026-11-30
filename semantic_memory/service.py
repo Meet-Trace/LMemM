@@ -31,7 +31,7 @@ def timestamp(now):return datetime.fromtimestamp(now,timezone.utc).isoformat()
 
 
 class MemoryService:
-    def __init__(self,data_dir,owner_grant=None,backend_factory=None,focus_provider=None,clock=time.time):
+    def __init__(self,data_dir,owner_grant=None,backend_factory=None,focus_provider=None,clock=time.time,answer_provider_factory=None):
         directory=Path(data_dir)
         if directory.is_symlink():raise ValueError('Private memory directory required')
         directory.mkdir(parents=True,mode=0o700,exist_ok=True)
@@ -75,6 +75,8 @@ class MemoryService:
             self.native_notes=NativeNoteMirror(self)
             self.native_notes.publish_bindings()
             self.native_notes.sync_fences()
+            from .answer_runtime import AnswerRuntime
+            self.answers=AnswerRuntime(self,answer_provider_factory)
             model_path=self.directory/'model.json'
             if model_path.exists():
                 try:
@@ -132,7 +134,13 @@ class MemoryService:
                     self.native_notes.sync_fences()
                     detail=resolve_source(self.store,ctx,params['project_id'],params.get('citation_id'))
                     if detail is None:raise ValueError('unavailable')
-                    return dataclasses.asdict(detail)
+                    result=dataclasses.asdict(detail)
+                    if role=='owner':
+                        binding=self.store.connection.execute(
+                            'SELECT workspace_root FROM project_bindings WHERE project_id=? AND active=1',
+                            (params['project_id'],)).fetchone()
+                        result['workspace_root']=binding['workspace_root'] if binding else None
+                    return result
             self.native_notes.sync_fences()
             return json.loads(serialize_authorized(self.store,ctx,result))
         if role!='owner':raise ValueError('unavailable')
@@ -147,7 +155,9 @@ class MemoryService:
                 from .grants import current_grant
                 current_grant(self.store,ctx,params['project_id'])
                 return result
-        handlers={'enroll':self.enroll,'bindings':self.bindings,'status':self.status,'pause':self.pause,'resume':self.resume,
+        handlers={'answer_provider_status':self.answer_provider_status,'set_answer_provider':self.set_answer_provider,
+                  'start_assistant_answer':self.start_assistant_answer,'get_assistant_answer':self.get_assistant_answer,
+                  'cancel_assistant_answer':self.cancel_assistant_answer,'save_assistant_answer_excerpt':self.save_assistant_answer_excerpt,'prepare_assistant_answer':self.prepare_assistant_answer,'get_assistant_context':self.get_assistant_context,'enroll':self.enroll,'bindings':self.bindings,'status':self.status,'pause':self.pause,'resume':self.resume,
                   'configure_model':self.configure_model,'connect_agent':self.connect_agent,'agent_connections':self.agent_connections,'revoke_agent':self.revoke_agent,'revoke_project':self.revoke_project,'begin_note_mutation':self.begin_note_mutation,'reconcile_notes':self.reconcile_notes,'recover_native_notes':self.recover_native_notes,'install_model':self.install_model,'install_extension':self.install_extension,'preview_agent_context':self.preview_agent_context,
                   'save_excerpt':self.save_excerpt,'move_saved_source':self.move_saved_source,'delete_saved_source':self.delete_saved_source,'record_claim':self.record_claim,'remove_relationship':self.remove_relationship,'set_task_state':self.set_task_state,'pair_browser':self.pair_browser,'revoke_browser':self.revoke_browser,'install_browser':self.install_browser,'delete_project_memory':self.delete_project_memory}
         handler=handlers.get(method)
@@ -155,6 +165,64 @@ class MemoryService:
         try:inspect.signature(handler).bind(**params)
         except TypeError as error:raise ValueError('Invalid memory arguments') from error
         return handler(**params)
+
+    def _assistant_context(self,question,current_text=None,preferred_project_id=None,limit=6):
+        """Native-owner explicit input only; no capture, retention or provider call."""
+        from . import assistant_context
+        from .api_contracts import RequestContext
+        from .grants import revision
+        self.native_notes.sync_fences()
+        with self.store.lock:
+            ctx=RequestContext(self.owner_grant_id,revision(self.store.connection)) if self.owner_grant_id else None
+        result=assistant_context.retrieve(self.store,self.backend,ctx,question,
+            current_text=current_text,preferred_project_id=preferred_project_id,limit=limit)
+        self.native_notes.sync_fences()
+        return ctx,result
+
+    def get_assistant_context(self,question,current_text=None,preferred_project_id=None,limit=6):
+        from . import assistant_context
+        ctx,result=self._assistant_context(question,current_text,preferred_project_id,limit)
+        return json.loads(assistant_context.serialize(self.store,ctx,result))
+
+    def prepare_assistant_answer(self,question,current_text=None,preferred_project_id=None):
+        from .assistant_answer import prepare_answer,preview
+        ctx,result=self._assistant_context(question,current_text,preferred_project_id)
+        self.native_notes.sync_fences()
+        with self.store.lock:
+            prepared=prepare_answer(self.store,ctx,result)
+            response=preview(prepared)
+            response['preparation_id']=self.answers.remember(ctx,prepared)
+            response['provider']=self.answers.status()
+            if response['provider']['configured']:response['provider_state']='ready'
+            if len(json.dumps(response,ensure_ascii=False).encode())>24576:raise ValueError('Answer preview too large')
+            return response
+
+    def answer_provider_status(self):return self.answers.status()
+    def set_answer_provider(self,provider_id):return self.answers.configure(provider_id)
+    def start_assistant_answer(self,preparation_id,request_id,provider_id,operation_id,approved):
+        self.native_notes.sync_fences()
+        return self.answers.start(preparation_id,request_id,provider_id,operation_id,approved)
+    def get_assistant_answer(self,operation_id):
+        self.native_notes.sync_fences()
+        return self.answers.result(operation_id)
+    def cancel_assistant_answer(self,preparation_id,operation_id=None):
+        return self.answers.cancel(preparation_id,operation_id)
+
+    def save_assistant_answer_excerpt(self,operation_id,project_id,payload):
+        from .policy import identifier
+        from .assistant_context import serialize
+        self.native_notes.sync_fences()
+        if not isinstance(payload,dict) or not isinstance(payload.get('request_id'),str):raise ValueError('Invalid excerpt')
+        receipt=identifier('save','native|'+payload['request_id'])
+        with self.store.lock:
+            prior=self.store.connection.execute('SELECT 1 FROM save_receipts WHERE request_id=?',(receipt,)).fetchone()
+        if prior:
+            # Reconfirm an already-committed write without creating new derived data.
+            return self.save_excerpt(project_id,payload)
+        ctx,context=self.answers.context_for_save(operation_id)
+        with self.store.lock:
+            serialize(self.store,ctx,context)
+            return self.save_excerpt(project_id,payload)
 
     def enroll(self,ui_project_id,root=None):
         # Intake enrollment is an explicit native action, never an agent call.
@@ -508,6 +576,7 @@ class MemoryService:
 
     def close(self):
         if self.closed:return
+        if hasattr(self,'answers'):self.answers.close()
         if not paused(self.store):self.pause('Stopped')
         elif self.backend:self.backend.cancel()
         if self.bridge:self.bridge.active=False;self.bridge.publish_grant()

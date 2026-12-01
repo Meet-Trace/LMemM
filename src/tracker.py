@@ -1512,6 +1512,12 @@ class Tracker:
 
         # 3. the memory entry for it
         item, frame_used = self.update_item(item, item_id, ref, st, meta, content, pinned)
+        # Only new native captures admitted by handle's final privacy gate may
+        # feed an explicitly subscribed Project. Legacy fixtures gain no proof.
+        if content and meta.get('capture_scope')=='window':
+            for excerpt in (item.get('content') or {}).get('excerpts',[]):
+                if excerpt.get('text')==content.get('text') and excerpt.get('last_seen')==meta.get('iso'):
+                    excerpt['memory_capture']={'allowed':True,'at':meta['iso'],'bundle_id':meta.get('bundle_id'),'private':False}
         identity.learn_place(item, meta.get("place"))
         self.record_activity(item, act, dt, res)
 

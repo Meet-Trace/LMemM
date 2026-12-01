@@ -73,6 +73,7 @@ class MemoryController:
     def __init__(self,client,items,save):
         self.client=client;self.items=items;self.save=save;self.state=new_memory_state()
         self.bindings=[];self.status={};self.pending={};self.serial=0;self.last_poll=0;self.ui_project=None
+        self.journal_preview=None;self.journal_future=False
         import threading
         self.codex_lock=threading.Lock();self.codex_states={};self.codex_removed=set();self.ask_serial=0
         self.agents={};self.codex=None;self.ask=None;self.ax_trusted=True;self.busy=None;self.notice=None;self.notice_at=0;self.notice_version=0;self.seen_notice=0;self.vscode_restart=False
@@ -90,7 +91,8 @@ class MemoryController:
         self.pending[rid]=(kind,token);self.client().request(method,params,rid)
     def select(self,ui_project):
         changed=self.ui_project!=ui_project;self.ui_project=ui_project
-        if changed:self.ask_serial+=1;self.ask=None
+        if changed:
+            self.ask_serial+=1;self.ask=None;self.journal_preview=None;self.journal_future=False
         self.state=memory_reduce(self.state,'select_project',{'project_id':ui_project})
         if changed and self.binding and self.state['tab'] in {'Memory','Overview'}:self.action('submit',{})
     def set_notice(self,text,error=False,kind=None):
@@ -196,6 +198,9 @@ class MemoryController:
             status['source_connected']=self.binding['project_id'] in status['source_connected_project_ids']
         view=memory_view(self.state,self.binding,status,self.state['result'])
         view['notice']=self.notice;view['accessibility']=self.ax_trusted;view['codex_connected']=bool(self.binding and self.agent)
+        view['journal_preview']=self.journal_preview if self.binding and self.journal_preview and self.journal_preview.get('project_id')==self.binding['project_id'] else None
+        view['journal_future']=self.journal_future
+        view['journal_following']=bool(self.binding and self.binding['project_id'] in self.status.get('journal_follow_project_ids',[]))
         view['last_completed']=getattr(self,'last_completed',{}).get(self.ui_project)
         view['related']=getattr(self,'related',{}).get(self.ui_project,[])
         view['retained_binding']=self.retained_binding
@@ -211,6 +216,16 @@ class MemoryController:
     def action(self,action,payload=None):
         payload=payload or {}
         if action=='time_filter':self.ask_serial+=1;self.ask=None
+        if action=='close_journal_preview':self.journal_preview=None;return
+        if action=='toggle_journal_future':self.journal_future=not self.journal_future;return
+        if action in {'preview_journal_sources','import_journal_sources','stop_journal_following'}:
+            if not self.binding:raise ValueError('Enable Memory first')
+            data={'project_id':self.binding['project_id']}
+            if action=='import_journal_sources':
+                if not self.journal_preview:raise ValueError('Review retained work first')
+                data.update(ticket=self.journal_preview['ticket'],approved=True,follow_future=self.journal_future)
+            if action=='preview_journal_sources':self.journal_future=False
+            self.send(action,data,action,self.ui_project);return
         if action=='enroll':self.busy='Enabling Memory…';self.send('enroll',{'ui_project_id':self.ui_project,'root':payload.get('root')},'enroll');return
         if action=='delete_project_memory':
             binding=self.retained_binding
@@ -320,6 +335,7 @@ class MemoryController:
             entry=self.pending.pop(event.get('id'),None)
             if not entry:continue
             kind,token=entry;changed=True
+            if kind in {'preview_journal_sources','import_journal_sources','stop_journal_following'} and token!=self.ui_project:continue
             if kind=='enroll':self.busy=None
             if kind=='read':
                 self.state=memory_reduce(self.state,'response',dict(request=token,result=event.get('result'),error=event.get('error')))
@@ -344,6 +360,11 @@ class MemoryController:
                 if current!=previous:
                     self.state=memory_reduce(self.state,'generation',{'generation':current})
                     if self.binding and self.state['tab'] in {'Memory','Overview'}:self.action('submit',{})
+            elif kind=='preview_journal_sources':
+                if self.binding and event['result']['project_id']==self.binding['project_id']:self.journal_preview=event['result']
+            elif kind in {'import_journal_sources','stop_journal_following'}:
+                self.journal_preview=None;self.last_poll=0;self.action('submit',{})
+                self.set_notice('Retained work imported locally. Ask Trace can now search these sources.' if kind=='import_journal_sources' else 'Future work intake stopped. Existing retained sources remain.')
             elif kind=='agents':self.agents={a['grant_id']:a for a in event['result']}
             elif kind=='copy_context':
                 if token['project_id']==self.ui_project:

@@ -28,6 +28,7 @@ CONFIRMS={'confirm_model':('Install meaning search?','Downloads about 46 MB (the
           'confirm_disconnect':('Disconnect Memory for this project?','Stops capture and revokes agent access. Saved notes stay on this Mac but can’t be searched until you enable Memory again.','Disconnect')}
 
 def provenance(row):
+    if row.get('origin_type')=='retained_work':return 'Imported retained snapshot'
     if row.get('origin_type') in {'browser_page','browser_selection'}:return 'Saved from browser'
     if row.get('origin_type')=='pasted_excerpt':return 'User-supplied excerpt'
     return 'Your note' if row.get('origin_type')=='user_note' else 'Observed content' if row.get('origin_type') else 'Supported by cited sources'

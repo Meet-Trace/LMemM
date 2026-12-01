@@ -1,11 +1,13 @@
 """Main-thread adapter between pure Memory navigation and asynchronous IPC."""
+
+from semantic_memory.brand_compat import env
 import time
 from memory_model import new_memory_state,memory_reduce,memory_view,period_args
 
 def codex_binary():
     """The `codex` program, found the way a person's shell would (an app launched from the Dock has a short PATH)."""
     import os,shutil
-    if os.environ.get('LMEMM_NO_CODEX'):return None                  # tests must never touch a real Codex
+    if env('TRACE_NO_CODEX'):return None                  # tests must never touch a real Codex
     home=os.path.expanduser('~')
     extra=['/opt/homebrew/bin','/usr/local/bin',home+'/.local/bin',home+'/.npm-global/bin',home+'/.bun/bin']
     found=shutil.which('codex',path=os.pathsep.join([os.environ.get('PATH','')]+extra))
@@ -21,7 +23,7 @@ def codex_server_name(config_path):
     return 'lmemm_memory_'+hashlib.sha256(str(config_path).encode()).hexdigest()[:12]
 
 def codex_args(config_path):
-    """The program and arguments that add LMemM's memory to Codex."""
+    """The program and arguments that add Trace's memory to Codex."""
     import sys
     from pathlib import Path
     from semantic_memory.runtime_environment import standalone_resources,worker_argv
@@ -32,7 +34,7 @@ def codex_args(config_path):
     return ['mcp','add',codex_server_name(config_path),'--',python,str(adapter),'--config',str(config_path)]
 
 def codex_command(config_path):
-    """The same thing as one line to paste in Terminal: the fallback when LMemM cannot add itself."""
+    """The same thing as one line to paste in Terminal: the fallback when Trace cannot add itself."""
     import shlex
     return ' '.join(['codex']+[shlex.quote(a) if a!='--' else a for a in codex_args(config_path)])
 
@@ -44,8 +46,8 @@ def codex_exec_args(binary,config_path,prompt,folder):
             '-c','mcp_servers.'+server+'.command='+json.dumps(adapter[0]),
             '-c','mcp_servers.'+server+'.args='+json.dumps(adapter[1:]),'--json',prompt]
 
-def codex_question(project_id,question,now=None,server_name="lmemm_memory",bounds=None):
-    """The words sent to Codex: use only LMemM's tools, and explain, do not just quote."""
+def codex_question(project_id,question,now=None,server_name="trace_memory",bounds=None):
+    """The words sent to Codex: use only Trace's tools, and explain, do not just quote."""
     from datetime import datetime,timedelta,timezone
     now=now or datetime.now(timezone.utc);fmt='%Y-%m-%dT%H:%M:%SZ'
     question=(question or '').strip() or 'What was I working on? What is still open, and what did I decide?'
@@ -127,7 +129,7 @@ class MemoryController:
                 subprocess.run(['open','vscode://lmemm.lmemm-source/connect?grant='+urllib.parse.quote(grant)],timeout=10,check=True)
                 self.set_notice('Opened VS Code. Choose Allow there to finish.',False,'connect_extension')
             except ValueError as error:self.set_notice(str(error),True,'connect_extension')
-            except Exception:self.set_notice('Could not open VS Code. The path is copied: in VS Code run “LMemM: Connect Project Memory” and paste it.',True,'connect_extension')
+            except Exception:self.set_notice('Could not open VS Code. The path is copied: in VS Code run “Trace: Connect Project Memory” and paste it.',True,'connect_extension')
         threading.Thread(target=work,name="memory-connect",daemon=True).start()
     @staticmethod
     def _accessibility():
@@ -264,7 +266,7 @@ class MemoryController:
             from semantic_memory.runtime_environment import standalone_resources
             from AppKit import NSWorkspace
             from Foundation import NSURL
-            directory=(standalone_resources() or Path(__file__).resolve().parents[1])/'extensions/lmemm-browser'
+            directory=(standalone_resources() or Path(__file__).resolve().parents[1])/'extensions/trace-browser'
             NSWorkspace.sharedWorkspace().openURL_(NSURL.fileURLWithPath_(str(directory)))
             return
         if action=='reconnect_extension':self.connect_extension();return
@@ -364,7 +366,7 @@ class MemoryController:
                 if self.binding and event['result']['project_id']==self.binding['project_id']:self.journal_preview=event['result']
             elif kind in {'import_journal_sources','stop_journal_following'}:
                 self.journal_preview=None;self.last_poll=0;self.action('submit',{})
-                self.set_notice('Retained work imported locally. Ask Trace can now search these sources.' if kind=='import_journal_sources' else 'Future work intake stopped. Existing retained sources remain.')
+                self.set_notice(('Retained work imported locally. Ask Trace can now search these sources.' if event['result'].get('imported') else 'No additional sources imported. Future intake is '+('on.' if event['result'].get('follow_future') else 'off.')) if kind=='import_journal_sources' else 'Future work intake stopped. Existing retained sources remain.')
             elif kind=='agents':self.agents={a['grant_id']:a for a in event['result']}
             elif kind=='copy_context':
                 if token['project_id']==self.ui_project:

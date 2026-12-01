@@ -32,7 +32,7 @@ class FriendlyTextTests(unittest.TestCase):
 
     def test_long_file_names_are_cut_in_the_middle(self):
         from memory_view import short_name
-        name = short_name("/Users/a/.lmemm-project-notes/native-3131876c15f4e10d0127af062170c0a1.md")
+        name = short_name("/Users/a/.trace-project-notes/native-3131876c15f4e10d0127af062170c0a1.md")
         self.assertLessEqual(len(name), 26)
         self.assertIn("…", name)
         self.assertTrue(name.endswith("c0a1.md"))
@@ -62,7 +62,7 @@ class SearchNoteTests(unittest.TestCase):
 
     def test_native_note_without_a_file_explains_why_open_is_unavailable(self):
         from memory_view import source_presentation
-        shown=source_presentation(dict(text='Saved note',locator='/p/.lmemm-project-notes/native.md',at='2026-10-20T12:43:00Z',origin_type='user_note',can_open_file=False))
+        shown=source_presentation(dict(text='Saved note',locator='/p/.trace-project-notes/native.md',at='2026-10-20T12:43:00Z',origin_type='user_note',can_open_file=False))
         self.assertFalse(shown['open_enabled'])
         self.assertIn('no external file',shown['open_explanation'].lower())
 
@@ -97,7 +97,7 @@ class GroupEvidenceTests(unittest.TestCase):
         return evidence_rows({'primary': [
             dict(text='\n\n\ndef iso(dt):\n    return 1\n\n\n\nclass A:\n    pass', at='2026-10-15T10:00:00+00:00', citation_id='c1', **code),
             dict(text='other part', at='2026-10-15T10:05:00+00:00', citation_id='c2', **code),
-            dict(text='We decided to use SQLite', at='2026-10-14T10:00:00+00:00', citation_id='c3', origin_type='user_note', locator='/p/.lmemm-project-notes/native-1.md')]})
+            dict(text='We decided to use SQLite', at='2026-10-14T10:00:00+00:00', citation_id='c3', origin_type='user_note', locator='/p/.trace-project-notes/native-1.md')]})
 
     def test_one_card_per_file_with_a_count_and_the_latest_time(self):
         from memory_view import group_evidence
@@ -133,7 +133,7 @@ class SettingsCopyTests(unittest.TestCase):
         source = open(os.path.join(os.path.dirname(__file__), "..", "src", "memory_pane.py")).read()
         settings = source.split("def _settings")[1]
         self.assertNotIn("—", settings)
-        self.assertNotIn("LMemM", settings.split("self.bottom")[0].replace("LMemM:", ""))
+        self.assertNotIn("Trace", settings.split("self.bottom")[0].replace("Trace:", ""))
 
 
 class SettingsButtonSystemTests(unittest.TestCase):

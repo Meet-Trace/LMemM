@@ -1,6 +1,6 @@
 import os
 import unittest
-os.environ['LMEMM_NO_CODEX']='1'
+os.environ['TRACE_NO_CODEX']='1'
 from memory_controller import MemoryController
 class Client:
     def __init__(self):self.calls=[];self.events=[]

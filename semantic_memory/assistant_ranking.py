@@ -15,7 +15,7 @@ def _words(text):
 
 
 def _basename(locator):
-    if not locator or locator.startswith('lmemm-'):return ''
+    if not locator or locator.startswith('trace-'):return ''
     try:
         path=urlsplit(locator).path if '://' in locator else locator
         return PurePosixPath(unquote(path)).name

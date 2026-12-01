@@ -1,4 +1,4 @@
-"""LMemM - motion, in one place. Every animation goes through here so they share one curve, one set of
+"""Trace - motion, in one place. Every animation goes through here so they share one curve, one set of
 durations and one reduced-motion rule (docs: design/ui-audit-emilkowalski.md).
 
     ease     a strong ease-out, cubic-bezier(0.23, 1, 0.32, 1): enters and exits start fast.
@@ -68,7 +68,7 @@ def pop(view, origin="center", seconds=POP_SECONDS, scale=POP_SCALE):
         group = CAAnimationGroup.animation()
         group.setAnimations_(parts)
         group.setDuration_(seconds)
-        layer.addAnimation_forKey_(group, "lmemm-pop")
+        layer.addAnimation_forKey_(group, "trace-pop")
     except Exception:
         pass
 
@@ -83,7 +83,7 @@ def fade_in(view, seconds=MODAL_SECONDS):
         fade.setToValue_(1.0)
         fade.setDuration_(seconds)
         fade.setTimingFunction_(_timing())
-        view.layer().addAnimation_forKey_(fade, "lmemm-fade")
+        view.layer().addAnimation_forKey_(fade, "trace-fade")
     except Exception:
         pass
 
@@ -102,7 +102,7 @@ def step(view, forward=True, seconds=STEP_SECONDS):
             move.setSubtype_("fromRight" if forward else "fromLeft")
         move.setDuration_(seconds)
         move.setTimingFunction_(_timing())
-        view.layer().addAnimation_forKey_(move, "lmemm-step")
+        view.layer().addAnimation_forKey_(move, "trace-step")
     except Exception:
         pass
 

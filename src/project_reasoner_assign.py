@@ -1,4 +1,4 @@
-"""LMemM - projects as persistent things that tasks are assigned to, not clusters that chain. Prototype.
+"""Trace - projects as persistent things that tasks are assigned to, not clusters that chain. Prototype.
 
 Step 3 of the architecture review. The graph mode (project_reasoner_graph.py) joined two tasks into one
 project whenever they shared enough rare words, transitively. On a generated stream of 100 projects that
@@ -96,7 +96,7 @@ def entities(item, names=()):
         for w in tokens(n):
             if not w.isdigit() and w not in weak:        # a workspace or a person stays what it is
                 add(w, "name")
-    # not "screen": a screenshot's text includes every other window and LMemM's own pill, so on real days
+    # not "screen": a screenshot's text includes every other window and Trace's own pill, so on real days
     # it ties unrelated places together
     lines = [item.get("title") or ""] + [l for f in ("typed", "received", "notes", "read") for l in texts[f]]
     for w in tokens(" ".join(lines)):

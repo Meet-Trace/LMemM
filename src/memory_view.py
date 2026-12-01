@@ -1,4 +1,4 @@
-"""LMemM - what the Memory tab says: the words, rows and dates it shows. Plain Python, no UI, so it is tested on any
+"""Trace - what the Memory tab says: the words, rows and dates it shows. Plain Python, no UI, so it is tested on any
 machine. The drawing is in memory_pane.py."""
 import re
 from datetime import datetime, timezone

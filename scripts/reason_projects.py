@@ -5,7 +5,7 @@
     python3 scripts/reason_projects.py --model qwen2.5:7b
     python3 scripts/reason_projects.py --model qwen2.5:7b --day my_day.json --out run.json
 
-Needs an Ollama server on this Mac (127.0.0.1). Reads the day file only; never touches LMemM's
+Needs an Ollama server on this Mac (127.0.0.1). Reads the day file only; never touches Trace's
 memory or projects. See src/project_reasoner.py for how it decides.
 """
 import argparse

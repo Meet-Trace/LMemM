@@ -47,7 +47,7 @@ class ExtensionInstallMessagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(model_setup,'_vscode_cli',return_value=None):
             with self.assertRaises(ValueError) as caught:model_setup.install_extension(d)
         self.assertIn('Install from VSIX',str(caught.exception))
-        self.assertIn('lmemm-source.vsix',str(caught.exception))
+        self.assertIn('trace-source.vsix',str(caught.exception))
 
     def test_cli_failure_reports_its_own_message(self):
         from unittest import mock

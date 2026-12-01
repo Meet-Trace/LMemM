@@ -83,7 +83,7 @@ def add_project_note(items,binding,text,at=None):
     if at<_field(binding,'enrolled_at'):raise ValueError('Note predates project enrollment')
     ui=_field(binding,'ui_project_id');iid='memory-notes-'+ui
     local_at=datetime.fromisoformat(at).astimezone().replace(tzinfo=None).isoformat(timespec='seconds')
-    item=items.setdefault(iid,{'id':iid,'app':'LMemM','kind':'project_notes','doing':'Project notes','title':'Project notes',
+    item=items.setdefault(iid,{'id':iid,'app':'Trace','kind':'project_notes','doing':'Project notes','title':'Project notes',
         'project_id':ui,'project':'Project notes','seconds':0,'visits':1,'first_seen':local_at,'last_seen':local_at,'notes':[],
         'activity':{},'refs':[],'state':{}})
     note={'at':local_at,'text':text,'memory_id':'native-'+secrets.token_hex(16),'memory_project_id':ui,'memory_created_at':at}

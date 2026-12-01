@@ -13,8 +13,8 @@ Initial main: 815 tests, one error. Cofounder branch: 834 tests, same error.
 After correcting the fixed-date test only, the cofounder snapshot passes all
 834 tests and 6 Node tests. Audited main with new regressions/fixes passes
 817 Python tests and 6 Node tests. Full logs from this session are in
-`/tmp/lmemm-audit-final-suite.log` and
-`/tmp/lmemm-cofounder-fixed-fixture-suite.log` (temporary, not repository assets).
+`/tmp/trace-audit-final-suite.log` and
+`/tmp/trace-cofounder-fixed-fixture-suite.log` (temporary, not repository assets).
 
 ## Reproduced and fixed on main
 

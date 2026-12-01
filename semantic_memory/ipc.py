@@ -51,7 +51,7 @@ class PrivateServer:
         from pathlib import Path
         from .live_bridge import write_private_json
         self.service=service;self.closed=threading.Event();self.slots=threading.BoundedSemaphore(4)
-        self.directory=Path(tempfile.mkdtemp(prefix='lmemm-'))
+        self.directory=Path(tempfile.mkdtemp(prefix='trace-'))
         self.path=self.directory/'memory.sock'
         self.socket=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
         self.socket.bind(str(self.path));os.chmod(self.path,0o600);self.socket.listen(4);self.socket.settimeout(.25)

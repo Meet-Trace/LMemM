@@ -1,4 +1,4 @@
-"""LMemM - deterministic activity inference (Step 2, PR 2C). Pure Python, offline, no model, no I/O, no clock.
+"""Trace - deterministic activity inference (Step 2, PR 2C). Pure Python, offline, no model, no I/O, no clock.
 
     Prepared -> activity_evidence.analyse() -> (FeatureSet, EvidenceSet) -> infer_from() -> Result
 

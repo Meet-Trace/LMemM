@@ -1,4 +1,4 @@
-# LMemM — continuation handover
+# Trace — continuation handover
 
 Updated 2026-10-22. Launch 1 engineering candidate is implemented on main.
 Read [current context](docs/current-context.md), [installation](docs/launch-one-installation.md), [acceptance](docs/launch-one-acceptance.md), and [review](docs/launch-one-review.md).
@@ -16,7 +16,7 @@ saves a selection or visible page text. Confirmation offers Undo and Change
 project. No passive history or incognito capture is included.
 
 Quick demonstration:
-1. Build `./build_app.sh --standalone`, then `open dist/LMemM.app`.
+1. Build `./build_app.sh --standalone`, then `open dist/Trace.app`.
 2. Create a project, enable Memory without selecting a folder, and add
    `We decided to use SQLite because the data stays on this Mac.`
 3. Add `TODO: Validate the first useful browser save.` Return to Resume; inspect
@@ -63,7 +63,7 @@ formal paired resource workload and external testers remain launch gates.
 
 For users: choose the project → Memory → Settings, install the extension and
 local model, then Connect. Reload the VS Code window once after extension
-installation if it was already running; LMemM never quits the whole editor.
+installation if it was already running; Trace never quits the whole editor.
 Use standard VS Code, not Insiders. Follow the updated runbook for exact setup
 and failure recovery. The October 11 walkthrough below is historical; its
 source-sharing controls now live in Settings.
@@ -74,7 +74,7 @@ The hybrid MVP backend, private supervised service, durable native-note sync, na
 
 The whole-implementation review and regression fixes are complete; see [review and decisions](docs/benchmarks/project-memory/hybrid-mvp/review-and-decisions.md). The user confirmed live capture, pause/resume without reconnecting, project notes, semantic search, restart persistence, sleep/lock recovery and Alpha/Beta isolation. A supplied screenshot confirms Beta's retained citation text, timestamp and workspace path. Stability is good so far. Original crash-sequence acceptance, measured paired 30-minute resources and three external testers remain pending; this is a successful local smoke test, not launch approval.
 
-Start from the root with `.venv/bin/python lmemm.py start`, only when no other tracker is running. Follow the runbook to enable a project explicitly; no personal sources were enrolled by implementation tests.
+Start from the root with `.venv/bin/python trace_cli.py start`, only when no other tracker is running. Follow the runbook to enable a project explicitly; no personal sources were enrolled by implementation tests.
 
 ## Features and their value
 
@@ -124,7 +124,7 @@ Other checkouts should use normal startup above and the runbook for setup.
    Wait for indexing, then search `What payment failure work is left?`. Expect
    the new note with its citation.
 4. Use **Reconnect source sharing**, copy its grant path, and in the Alpha
-   VS Code window run **LMemM: Connect Project Memory** from Cmd+Shift+P.
+   VS Code window run **Trace: Connect Project Memory** from Cmd+Shift+P.
    Paste the path and leave native verification visible until its tab closes.
 5. Open `workspace-alpha/capture-test.md`. Save a fresh marker such as
    `DEMO_CAPTURE_FIVE`, keep it visible five seconds, then search it in Alpha.

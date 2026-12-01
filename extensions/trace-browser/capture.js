@@ -43,5 +43,5 @@
     if(!out.trim())throw Error('No supported visible text found on this page.');
     return {text:out,kind,title:document.title.slice(0,512),url:location.href,truncated};
   }
-  const api={safeUrl,boundText,capturePage};root.LMemMCapture=api;if(typeof module!=='undefined')module.exports=api;
+  const api={safeUrl,boundText,capturePage};root.TraceCapture=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

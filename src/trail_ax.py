@@ -1,4 +1,4 @@
-"""LMemM - read what an app exposes through accessibility, fast and bounded.
+"""Trace - read what an app exposes through accessibility, fast and bounded.
 
 `collect(root)` walks an app window's accessibility tree and returns a Snapshot: the window
 title, the page URL, what is focused, the headings, the selected sidebar rows and the visible

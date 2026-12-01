@@ -13,9 +13,9 @@ opens a menu of what's available.
 | File | Who reads it | Verdict |
 |---|---|---|
 | `.index.json` | `store.load_items` (fallback) | kept, but merged into `memory.json` |
-| `memory.json` | people, `lmemm.py memory` | kept, now the one file |
-| `pending.json` | **nothing** - `lmemm.py notes` already computed its view live from `load_items()` | removed; computed on demand (`notes.pending_view`), same as always for the CLI and the pill |
-| `sessions/<id>.json` | `lmemm.py memory`, `context.py` | kept (per Aditya's own list) |
+| `memory.json` | people, `trace_cli.py memory` | kept, now the one file |
+| `pending.json` | **nothing** - `trace_cli.py notes` already computed its view live from `load_items()` | removed; computed on demand (`notes.pending_view`), same as always for the CLI and the pill |
+| `sessions/<id>.json` | `trace_cli.py memory`, `context.py` | kept (per Aditya's own list) |
 | `context/<id>.json` | written on request, for handing to an AI | kept (per Aditya's own list), new this week |
 | `inputs/`, `contributions/` | the opt-in input timeline and session deletion | left alone - only appear if that feature is turned on, and deletion already has its own test suite built around them |
 
@@ -30,10 +30,10 @@ opens a menu of what's available.
 3. Old `data/` folders migrate automatically: `load_items()` reads a legacy `.index.json`
    if `memory.json` lacks `"items"`; the next `save_memory()` writes the merged file and
    deletes both stale files. Verified against Aditya's own `data/` and an older archive.
-4. `lmemm.py` with no arguments opens an interactive menu instead of starting the
+4. `trace_cli.py` with no arguments opens an interactive menu instead of starting the
    tracker. Every item reuses the existing `cmd_*` function - one implementation of each
    command, shared by the CLI and the menu - so there's no second code path to drift.
-   An explicit subcommand (`lmemm.py start`, `lmemm.py status`, ...) is unaffected.
+   An explicit subcommand (`trace_cli.py start`, `trace_cli.py status`, ...) is unaffected.
 
 ## Result
 

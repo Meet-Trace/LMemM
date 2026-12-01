@@ -16,7 +16,7 @@ class BridgeTests(unittest.TestCase):
         self.now = 1000.0
         self.bridge = Bridge(self.base / 'bridge', self.roots, lambda: self.now)
         self.grant = self.bridge.open_session()
-        self.focus = Focus(1, 10, (0, 0, 800, 600),title='LMemM '+'a'*32)
+        self.focus = Focus(1, 10, (0, 0, 800, 600),title='Trace '+'a'*32)
         self.seq = 0
     def tearDown(self): self.temp.cleanup()
     def msg(self, kind='connect', client='a'*32, root=0, **extra):
@@ -28,7 +28,7 @@ class BridgeTests(unittest.TestCase):
     def connect(self, **kw):
         m=self.msg(**kw); m.pop('spans');
         from dataclasses import replace
-        self.bridge.accept(m, replace(self.focus,title='LMemM '+m['client']))
+        self.bridge.accept(m, replace(self.focus,title='Trace '+m['client']))
     def test_projects_and_dedup(self):
         self.connect()
         e=self.bridge.accept(self.msg('snapshot'),self.focus)
@@ -120,7 +120,7 @@ class ReviewedBridgeTests(unittest.TestCase):
  def test_connect_requires_native_challenge_and_no_rebind(self):
   m=self.msg();m.pop('spans');self.bridge.accept(m,Focus(1,20,(0,0,800,600)))
   self.assertNotIn('a'*32,self.bridge.clients)
-  self.connect();m=self.msg();m.pop('spans');self.bridge.accept(m,Focus(1,20,(0,0,800,600),title='LMemM '+'a'*32))
+  self.connect();m=self.msg();m.pop('spans');self.bridge.accept(m,Focus(1,20,(0,0,800,600),title='Trace '+'a'*32))
   self.assertEqual(self.bridge.clients['a'*32]['window'],10)
 
 class EpochTests(unittest.TestCase):
@@ -157,7 +157,7 @@ class AppFocusFallbackTests(unittest.TestCase):
    if element=='system':return -25204,None
    if name=='AXRole':return 0,state['role']
    if name=='AXSubrole':return -25212,state['subrole']
-   return 0,{'AXFocusedWindow':'window','AXPosition':'position','AXSize':'size','AXFocusedUIElement':'element','AXTitle':'LMemM test'}[name]
+   return 0,{'AXFocusedWindow':'window','AXPosition':'position','AXSize':'size','AXFocusedUIElement':'element','AXTitle':'Trace test'}[name]
   ax=NS(AXIsProcessTrusted=lambda:True,AXUIElementCreateApplication=lambda pid:'app',AXUIElementCreateSystemWide=lambda:'system',AXUIElementCopyAttributeValue=attribute,AXUIElementGetPid=lambda e,x:(0,state['owner']),AXValueGetValue=lambda value,kind,x:(True,NS(x=0,y=0) if value=='position' else NS(width=800,height=600)),kAXValueCGPointType=1,kAXValueCGSizeType=2)
   quartz=NS(kCGWindowListOptionOnScreenOnly=1,CGWindowListCopyWindowInfo=lambda x,y:[{'kCGWindowLayer':0,'kCGWindowOwnerPID':1,'kCGWindowNumber':10,'kCGWindowBounds':dict(X=0,Y=0,Width=800,Height=600)}])
   kit=NS(NSWorkspace=NS(sharedWorkspace=lambda:NS(frontmostApplication=lambda:app)))
@@ -228,7 +228,7 @@ class WindowWithoutFocusedElementTests(unittest.TestCase):
  connect=BridgeTests.connect
  def test_a_challenge_tab_verifies_but_no_text_is_read_without_a_known_element(self):
   from dataclasses import replace
-  blind=replace(Focus(1,20,(0,0,800,600),title='LMemM '+'a'*32),element=False)
+  blind=replace(Focus(1,20,(0,0,800,600),title='Trace '+'a'*32),element=False)
   m=self.msg();m.pop('spans');self.bridge.accept(m,blind)
   self.assertIn('a'*32,self.bridge.clients)            # the webview tab has no focused element, yet its title proves the window
   s=self.msg('snapshot')

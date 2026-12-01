@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LMemM - what is the user doing on this screen? Deterministic rules, no model.
+Trace - what is the user doing on this screen? Deterministic rules, no model.
 
     describe(res, meta) -> {
         "app":      "Gmail",                       friendly name (site or app)
@@ -220,7 +220,7 @@ def editor(res, meta, app):
     f = parts[0] if parts else None
     project = parts[1] if len(parts) > 1 else None
     hexname = re.fullmatch(r"(.+?)\s+[0-9a-f]{16,}", f or "")
-    if hexname and not project:          # "LMemM f2f9…": an editor panel named by an id, not a file
+    if hexname and not project:          # "Trace f2f9…": an editor panel named by an id, not a file
         f, project = None, hexname.group(1)
     terminal_open = any(o["text"] and "TERMINAL" in o["text"] for o in res["objects"])
     doing = (f"Editing {f}" if f else f"Coding in {app}") + (f" in {project}" if project else "") \
@@ -320,7 +320,7 @@ def place_name(item):
 
 
 def terminal_folder(title):
-    """"LMemM — -zsh — 202×60" -> "LMemM": the folder, without the shell and the window size, so
+    """"Trace — -zsh — 202×60" -> "Trace": the folder, without the shell and the window size, so
     resizing the window or running a command does not make it a different thing."""
     if not title:
         return None

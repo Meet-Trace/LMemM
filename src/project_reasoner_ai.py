@@ -1,4 +1,4 @@
-"""LMemM - group a day into projects by what a tiny model understands, not by rules. Research prototype.
+"""Trace - group a day into projects by what a tiny model understands, not by rules. Research prototype.
 
 The question asked of every activity is the one a person would ask: what was I doing here, and is it
 part of the same piece of work as that? Two local sub-1B models answer it, and code never decides.

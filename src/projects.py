@@ -1,4 +1,4 @@
-"""LMemM - projects: the places you file things in. Plain functions, no UI, all tested.
+"""Trace - projects: the places you file things in. Plain functions, no UI, all tested.
 
 A project has a name and a parent, to any depth. A thing (an item) belongs to one *main*
 project and may also be in others. The registry lives in its own small file
@@ -325,7 +325,7 @@ def members(reg, items, pid, deep=True):
 
 
 def unassigned(items):
-    """Things with no main project (the ones LMemM has not placed, or that lost theirs)."""
+    """Things with no main project (the ones Trace has not placed, or that lost theirs)."""
     return sorted((i for i in items.values() if not _main(i)), key=lambda i: i.get("last_seen", ""), reverse=True)
 
 

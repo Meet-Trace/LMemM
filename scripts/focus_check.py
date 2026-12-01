@@ -1,4 +1,4 @@
-"""Why does LMemM not verify the VS Code window? Run this, switch to VS Code within 10 seconds, and read the steps.
+"""Why does Trace not verify the VS Code window? Run this, switch to VS Code within 10 seconds, and read the steps.
 
     .venv/bin/python scripts/focus_check.py
 
@@ -53,7 +53,7 @@ def main():
         return say('RESULT', 'no focused window')
     _e, title = AX.AXUIElementCopyAttributeValue(window, 'AXTitle', None)
     say('window title', title)
-    say('title names an LMemM tab', isinstance(title, str) and 'LMemM ' in title)
+    say('title names an Trace tab', isinstance(title, str) and 'Trace ' in title)
     print('Done. Send me everything above.')
 
 

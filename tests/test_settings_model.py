@@ -88,7 +88,7 @@ class ViewTests(unittest.TestCase):
     def test_access_uses_setups_own_words_and_states(self):
         facts = {"screen": False, "screen_fresh": True, "ax": True, "mic": "granted", "speech": "denied"}
         rows = {r["key"]: r for r in sm.view(USER, "access", facts)["access"]["rows"]}
-        self.assertEqual((rows["screen"]["state"], rows["screen"]["button"]), (onboarding.RESTART, "Restart LMemM"))
+        self.assertEqual((rows["screen"]["state"], rows["screen"]["button"]), (onboarding.RESTART, "Restart Trace"))
         self.assertEqual((rows["ax"]["state"], rows["ax"]["button"]), (onboarding.GRANTED, None))
         self.assertEqual((rows["voice"]["state"], rows["voice"]["button"]), (onboarding.DENIED, "Open System Settings"))
         self.assertIn("Only A", {r["key"]: r for r in sm.view(USER, "access", {})["access"]["rows"]}["screen"]["line"])
@@ -100,7 +100,7 @@ class ViewTests(unittest.TestCase):
 
 
 class LiveTests(unittest.TestCase):
-    """A setting must change what LMemM does while it runs, not only the file."""
+    """A setting must change what Trace does while it runs, not only the file."""
 
     def test_never_remember_changes_the_set_every_gate_holds(self):
         import config

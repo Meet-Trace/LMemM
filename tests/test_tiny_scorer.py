@@ -29,7 +29,7 @@ class FakeOllama(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/api/embed":
-            out = {"embeddings": [[len(_words(t)), t.count("Northwind"), t.count("LMemM") + 1.0]
+            out = {"embeddings": [[len(_words(t)), t.count("Northwind"), t.count("Trace") + 1.0]
                                   for t in body["input"]]}
         else:
             text = body.get("prompt") or body["messages"][-1]["content"]

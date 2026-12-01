@@ -11,7 +11,7 @@ class DiscoveryTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.home=Path(self.tmp.name)
         self.env=patch.dict(os.environ,{'PATH':'/usr/bin:/bin:/usr/sbin:/sbin',
-            'LMEMM_NO_CODEX':'','LMEMM_CODEX_PATH':''});self.env.start();self.addCleanup(self.env.stop)
+            'TRACE_NO_CODEX':'','TRACE_CODEX_PATH':''});self.env.start();self.addCleanup(self.env.stop)
         self.h=patch('pathlib.Path.home',return_value=self.home);self.h.start();self.addCleanup(self.h.stop)
     def binary(self,path,version='0.167.1',signed_in=True):
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -32,8 +32,8 @@ class DiscoveryTests(unittest.TestCase):
         os.environ['PATH']=str(Path(old).parent)
         self.assertEqual(find_codex(),native)
     def test_explicit_unsupported_binary_is_rejected_without_silent_fallback(self):
-        self.native();os.environ['LMEMM_CODEX_PATH']=self.binary(self.home/'explicit','0.100.0')
-        self.assertEqual(find_codex(),os.environ['LMEMM_CODEX_PATH'])
+        self.native();os.environ['TRACE_CODEX_PATH']=self.binary(self.home/'explicit','0.100.0')
+        self.assertEqual(find_codex(),os.environ['TRACE_CODEX_PATH'])
         with self.assertRaisesRegex(ValueError,'Update Codex'):CodexAnswerProvider()
     def test_discovered_binary_still_requires_chatgpt_sign_in(self):
         self.native(signed_in=False)

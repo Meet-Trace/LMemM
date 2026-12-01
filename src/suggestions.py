@@ -1,4 +1,4 @@
-"""LMemM - what LMemM proposes and you decide, as plain functions. No UI, all tested.
+"""Trace - what Trace proposes and you decide, as plain functions. No UI, all tested.
 
 Two kinds of proposal wait in a small list until you answer them:
 
@@ -13,7 +13,7 @@ Two kinds of proposal wait in a small list until you answer them:
         already in the project, a thing kept out of it, a thing that is gone, an archived project.
         The list tidies itself every time it is read.
     S4  Answers are the same actions as everything else in the window: one sentence, and Undo.
-    S5  Where proposals come from is a separate matter. `lmemm.py suggest` and `suggest-for` stand in
+    S5  Where proposals come from is a separate matter. `trace_cli.py suggest` and `suggest-for` stand in
         for the model until it exists; this file only holds, tidies and answers them.
 """
 

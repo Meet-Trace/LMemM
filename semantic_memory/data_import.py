@@ -8,16 +8,16 @@ from pathlib import Path
 def import_legacy_data(source,target):
     source=Path(source);target=Path(target)
     if source.is_symlink() or not source.is_dir() or not (source/'memory/memory.json').is_file():
-        raise ValueError('Choose the legacy LMemM data directory containing memory/memory.json')
+        raise ValueError('Choose the legacy Trace data directory containing memory/memory.json')
     if target.is_symlink() or target.exists():raise ValueError('Destination already exists; preserve it and choose a fresh destination')
-    if (source/'.lmemm.pid').exists() or (source.parent/'.lmemm.pid').exists():
-        raise ValueError('Stop the old LMemM session and remove a stale PID file before importing')
+    if (source/'.trace.pid').exists() or (source.parent/'.trace.pid').exists():
+        raise ValueError('Stop the old Trace session and remove a stale PID file before importing')
     for path in source.rglob('*'):
         if path.is_symlink() or not (path.is_file() or path.is_dir()):raise ValueError('Legacy data contains a symlink or unsupported file')
     target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     if source.resolve()==target.parent.resolve() or source.resolve() in target.resolve().parents:
         raise ValueError('Import destination must be outside the old data directory')
-    stage=Path(tempfile.mkdtemp(prefix='.lmemm-import-',dir=target.parent))
+    stage=Path(tempfile.mkdtemp(prefix='.trace-import-',dir=target.parent))
     backup=target.parent/('legacy-backup-'+os.urandom(8).hex())
     try:
         shutil.copytree(source,backup)

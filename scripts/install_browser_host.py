@@ -15,4 +15,4 @@ if __name__=='__main__':
     capability=read_private_json(directory/'capabilities.json')['owner']
     result=install_browser_host(Path.home(),directory,browser=args.browser)
     request(directory/'service.json',capability,'pair_browser',{'extension_id':result['extension_id']})
-    print('Browser paired. Load extensions/lmemm-browser as an unpacked extension, pin it, then choose a project on first save.')
+    print('Browser paired. Load extensions/trace-browser as an unpacked extension, pin it, then choose a project on first save.')

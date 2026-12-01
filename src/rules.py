@@ -1,4 +1,4 @@
-"""LMemM - the ground rules of the pill, as code. Plain functions, no UI, all tested.
+"""Trace - the ground rules of the pill, as code. Plain functions, no UI, all tested.
 
 One thing owns the bottom-centre of the screen at a time, in this order:
 
@@ -18,7 +18,7 @@ What that means:
     R5  Opening the project card ends the saved confirmation. Opening anything closes the other.
     R6  Pausing, or a private window, closes the note card without saving.
     R7  Only the note card reacts to Return and Esc.
-    R9  Pause is a plain "Pause LMemM" row on the card (never a hidden shortcut), then three
+    R9  Pause is a plain "Pause Trace" row on the card (never a hidden shortcut), then three
         choices that each show when they end. Any pause, yours or automatic (you stepped away),
         shows the same single pause mark on the pill and nothing else: no count, no words. The card
         says which it is and when it ends; only a pause you chose has a Resume button.
@@ -29,7 +29,7 @@ What that means:
         you add a note; Undo reverts a batch of ticks made within 2 s.
     R11 An app you did not choose in setup ("only some apps") is never captured, read or
         remembered. The pill wears one neutral mark there (not red: nothing is wrong), its card
-        says LMemM is not watching this app, and ⌃⌥N opens that card instead of failing quietly.
+        says Trace is not watching this app, and ⌃⌥N opens that card instead of failing quietly.
         Marks, strongest first: paused, screen access off, private window, app not chosen,
         mic off (see R8).
     R12-R15 are about projects and live in projects.py (tested in test_project_tree.py):

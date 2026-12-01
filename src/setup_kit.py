@@ -1,4 +1,4 @@
-"""LMemM - drawing pieces for the first-run window: the Figtree type, text that is truly centred,
+"""Trace - drawing pieces for the first-run window: the Figtree type, text that is truly centred,
 buttons, chips, keys and note boxes. Layout lives in onboarding_ui.py; the words and the rules live
 in onboarding.py. This file is only paint, and it is used by the setup window and the main window.
 

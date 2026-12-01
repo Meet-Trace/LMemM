@@ -1,4 +1,4 @@
-"""What LMemM proposes and you decide (suggestions.py): holding, tidying, answering, Undo."""
+"""What Trace proposes and you decide (suggestions.py): holding, tidying, answering, Undo."""
 
 import copy
 import unittest

@@ -1,4 +1,4 @@
-"""Entry point of LMemM.app: the same as `python3 lmemm.py start`, with no terminal menu."""
+"""Entry point of Trace.app: the same as `python3 trace_cli.py start`, with no terminal menu."""
 import locale
 import os
 import sys
@@ -14,9 +14,9 @@ for _loc in ("en_US.UTF-8", "UTF-8", "C.UTF-8"):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESOURCES=os.environ.get('RESOURCEPATH',HERE)
-# alias build: the app points back at this repo (…/LMemM/packaging); a standalone build keeps lmemm.py beside it
+# alias build: the app points back at this repo (…/Trace/packaging); a standalone build keeps trace_cli.py beside it
 for root in (RESOURCES,os.path.dirname(HERE), HERE):
-    if os.path.exists(os.path.join(root, "lmemm.py")):
+    if os.path.exists(os.path.join(root, "trace_cli.py")):
         sys.path.insert(0, root)
         os.chdir(root)
         break
@@ -30,7 +30,9 @@ for site in glob.glob(os.path.join(os.getcwd(), ".venv", "lib", "python*", "site
     sys.path.insert(0, site)
 
 if __name__ == "__main__":
-    if len(sys.argv)>2 and sys.argv[1]=='--lmemm-worker':
+    from semantic_memory.brand_compat import inherit_environment
+    inherit_environment()
+    if len(sys.argv)>2 and sys.argv[1] in {'--trace-worker','--lmemm-worker'}:
         import runpy
         mode=sys.argv[2];sys.argv=sys.argv[2:]
         scripts={'memory-service':'scripts/project_memory_service.py','embedding-service':'scripts/local_embedding_server.py',
@@ -44,9 +46,11 @@ if __name__ == "__main__":
             from semantic_memory.data_import import import_legacy_data
             import json
             print(json.dumps(import_legacy_data(sys.argv[1],sys.argv[2])))
-        else:raise SystemExit('Unknown LMemM worker')
+        else:raise SystemExit('Unknown Trace worker')
         raise SystemExit(0)
-    import lmemm  # noqa: E402
+    from semantic_memory.brand_compat import inherit_environment
+    inherit_environment()
+    import trace_cli  # noqa: E402
     if len(sys.argv) == 1:
         sys.argv.append("start")
-    lmemm.main()
+    trace_cli.main()

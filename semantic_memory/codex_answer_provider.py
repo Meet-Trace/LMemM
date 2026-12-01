@@ -3,6 +3,8 @@
 Only previewed JSON is supplied. No memory MCP grant, repo access request or
 user config is passed through. This is a development backend, not an API key.
 """
+
+from semantic_memory.brand_compat import env
 import json,os,re,shutil,signal,subprocess,tempfile,time
 from pathlib import Path
 
@@ -14,8 +16,8 @@ DISABLED=('shell_tool','unified_exec','apps','plugins','hooks','browser_use',
 
 
 def find_codex():
-    if os.environ.get('LMEMM_NO_CODEX'):return None
-    explicit=os.environ.get('LMEMM_CODEX_PATH')
+    if env('TRACE_NO_CODEX'):return None
+    explicit=env('TRACE_CODEX_PATH')
     if explicit:
         path=Path(explicit)
         return str(path) if path.is_absolute() and path.is_file() and os.access(path,os.X_OK) else None

@@ -1,4 +1,4 @@
-"""LMemM - a film-grain tile, made once in code (no picture files).
+"""Trace - a film-grain tile, made once in code (no picture files).
 
 A square of fine, unclumped noise as a PNG (grey on a transparent ground, so it sits on any background).
 The window tiles it at a low opacity behind the pages. The noise is seeded, so it is the same grain every

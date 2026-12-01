@@ -1,6 +1,6 @@
-// LMemM Listen - on-device speech to text for the ⌃⌥N note window.
+// Trace Listen - on-device speech to text for the ⌃⌥N note window.
 //
-// Lives in its own tiny app bundle ("LMemM Listen.app") because macOS only lets an
+// Lives in its own tiny app bundle ("Trace Listen.app") because macOS only lets an
 // app with its own microphone / speech usage strings use Apple's speech recognizer;
 // a Python process can't. dictation.py builds it (clang, once) and starts it with
 // `open`, so macOS treats it as its own app and asks for permission once.
@@ -140,7 +140,7 @@ int main(int argc, const char *argv[]) {
         }];
         waitForPermission(s1);
         if (speech != SFSpeechRecognizerAuthorizationStatusAuthorized)
-            fail(@"Speech Recognition permission denied: System Settings > Privacy & Security > Speech Recognition > LMemM Listen");
+            fail(@"Speech Recognition permission denied: System Settings > Privacy & Security > Speech Recognition > Trace Listen");
 
         // Check local support before requesting microphone access. No server fallback.
         SFSpeechRecognizer *rec = [[SFSpeechRecognizer alloc] initWithLocale:[NSLocale currentLocale]];
@@ -159,7 +159,7 @@ int main(int argc, const char *argv[]) {
             mic = ok; dispatch_semaphore_signal(s2);
         }];
         waitForPermission(s2);
-        if (!mic) fail(@"Microphone permission denied: System Settings > Privacy & Security > Microphone > LMemM Listen");
+        if (!mic) fail(@"Microphone permission denied: System Settings > Privacy & Security > Microphone > Trace Listen");
 
         // 3. microphone -> recognizer
         AVAudioEngine *engine = [[AVAudioEngine alloc] init];

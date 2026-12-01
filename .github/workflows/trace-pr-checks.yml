@@ -15,7 +15,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONPATH: src:tests
-      LMEMM_NO_CODEX: '1'
+      TRACE_NO_CODEX: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 20
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      LMEMM_NO_CODEX: '1'
+      TRACE_NO_CODEX: '1'
     steps:
       - uses: actions/checkout@v4
         with:

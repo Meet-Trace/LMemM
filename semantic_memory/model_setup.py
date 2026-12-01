@@ -44,7 +44,7 @@ class OwnedEmbeddingRuntime:
             # Never attach source-bearing requests to an unowned server.
             with socket.socket() as probe:
                 try:probe.bind(('127.0.0.1',11455))
-                except OSError:raise ValueError('Local model port 11455 is occupied. Close other LMemM sessions and retry; if it persists, restart your Mac. Existing processes were left running.')
+                except OSError:raise ValueError('Local model port 11455 is occupied. Close other Trace sessions and retry; if it persists, restart your Mac. Existing processes were left running.')
             self.weights.mkdir(parents=True,mode=0o700,exist_ok=True)
             r,w=os.pipe();self.control=w
             script=Path(__file__).resolve().parents[1]/'scripts/local_embedding_server.py'
@@ -113,8 +113,8 @@ class OwnedEmbeddingRuntime:
 
 def build_extension(output):
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
-    root=Path(__file__).resolve().parents[1]/'extensions/lmemm-source'
-    manifest='''<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="lmemm-source" Version="0.1.1" Publisher="lmemm"/><DisplayName>LMemM Project Memory</DisplayName><Description xml:space="preserve">Approved visible local evidence for LMemM</Description><Tags>memory</Tags><Categories>Other</Categories><GalleryFlags>Public</GalleryFlags><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.85.0"/><Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value=""/></Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>'''
+    root=Path(__file__).resolve().parents[1]/'extensions/trace-source'
+    manifest='''<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="lmemm-source" Version="0.1.1" Publisher="lmemm"/><DisplayName>Trace Project Memory</DisplayName><Description xml:space="preserve">Approved visible local evidence for Trace</Description><Tags>memory</Tags><Categories>Other</Categories><GalleryFlags>Public</GalleryFlags><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.85.0"/><Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value=""/></Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>'''
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
         z.writestr('extension.vsixmanifest',manifest)
         z.writestr('[Content_Types].xml','''<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>''')
@@ -148,7 +148,7 @@ def _vscode_cli():
     return None
 
 def install_extension(directory):
-    path=build_extension(Path(directory)/'lmemm-source.vsix')
+    path=build_extension(Path(directory)/'trace-source.vsix')
     manual='Open VS Code, press Cmd+Shift+X, choose ... > Install from VSIX, and pick '+str(path)
     executable=_vscode_cli()
     if not executable:raise ValueError('Standard Visual Studio Code was not found (Insiders is not supported yet). '+manual)

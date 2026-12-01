@@ -76,7 +76,7 @@ No cross-project tool is added. Builder may add internal fields when necessary b
 All commands below run from the feature worktree. Targeted unit tests:
 `PYTHONPATH=src:tests ../../.venv/bin/python -m unittest TEST_MODULE -v`.
 Full suite: `PYTHON=../../.venv/bin/python ./scripts/test.sh`.
-Native AppKit/Vision tests need approved macOS framework access. Record that separately from sandbox limitations. Node: `node --test extensions/lmemm-source/bridge.test.js`.
+Native AppKit/Vision tests need approved macOS framework access. Record that separately from sandbox limitations. Node: `node --test extensions/trace-source/bridge.test.js`.
 
 Each task follows RED → minimal implementation → GREEN → explicit file staging and a local commit. Do not stage data or use `git add .`. Preserve user changes between tasks. Run the full suite at integration boundaries (Tasks 8, 11, 12, 13), not after every small edit. Test helpers named in snippets are built in the owning test module or `tests/memory_helpers.py`; they use temporary directories, deterministic embeddings and fake clocks, never personal evidence.
 

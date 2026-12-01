@@ -12,7 +12,7 @@ BROWSERS={'Chrome':'Google/Chrome','Chromium':'Chromium','ChromeForTesting':'Goo
 def install_browser_host(home,data_dir,*,browser='Chrome',command=None):
     if browser not in BROWSERS:raise ValueError('Unsupported browser')
     support=Path(home)/'Library/Application Support'
-    private=support/'LMemM'
+    private=support/'Trace'
     if private.is_symlink():raise ValueError('Private browser host directory required')
     private.mkdir(parents=True,mode=0o700,exist_ok=True)
     if private.stat().st_uid!=os.getuid() or private.stat().st_mode&0o777!=0o700:
@@ -33,6 +33,6 @@ def install_browser_host(home,data_dir,*,browser='Chrome',command=None):
     directory=support/BROWSERS[browser]/'NativeMessagingHosts'
     directory.mkdir(parents=True,exist_ok=True)
     manifest=directory/(HOST_NAME+'.json')
-    write_private_json(manifest,dict(name=HOST_NAME,description='LMemM explicit project saves',
+    write_private_json(manifest,dict(name=HOST_NAME,description='Trace explicit project saves',
         path=str(host),type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/']))
     return {'manifest':str(manifest),'host':str(host),'extension_id':EXTENSION_ID}

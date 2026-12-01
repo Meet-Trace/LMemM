@@ -1,6 +1,6 @@
-"""LMemM - a clean context export: what an AI should be handed, nothing operational.
+"""Trace - a clean context export: what an AI should be handed, nothing operational.
 
-`memory.json` and the session timelines are LMemM's own working data: every visit,
+`memory.json` and the session timelines are Trace's own working data: every visit,
 trigger, timestamp and activity second, kept because the tracker needs them to decide
 what's the same thing and when to remind you. Most of that is noise to anything reading
 for context. This module distills it down to what you were actually doing and why:
@@ -151,7 +151,7 @@ def find_session_doc(session_id):
 
 
 def export(session_id=None, days=None):
-    """What `lmemm.py context` builds and writes: the document, and where it was saved.
+    """What `trace_cli.py context` builds and writes: the document, and where it was saved.
     No session and no days: the latest session. `session_id`: that session. `days`: the
     window across every session, ignoring session boundaries."""
     items = store.load_items()

@@ -1,4 +1,4 @@
-"""LMemM - a generator of long, labelled activity streams with the hard cases built in. Test data only.
+"""Trace - a generator of long, labelled activity streams with the hard cases built in. Test data only.
 
 Real labelled weeks are the true test, but there are none yet. This writes streams in the same shape as
 tests/fixtures/project_grouping/sample_day.json (memory.json items with a "label", plus a "timeline"),

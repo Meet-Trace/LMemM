@@ -1,9 +1,9 @@
 # Step 4: the window shell and its state banner
 
-One idea: the window says what state LMemM is in. Rules W1-W6 are in `src/window_model.py` (tested in
+One idea: the window says what state Trace is in. Rules W1-W6 are in `src/window_model.py` (tested in
 `tests/test_window_model.py`); `src/window.py` only draws them. The projects and notes arrive in steps 5 to 6.
 
-Open it from the menu-bar item: **Open LMemM** (first row). Closing it only hides it.
+Open it from the menu-bar item: **Open Trace** (first row). Closing it only hides it.
 
 | State | Banner | Colour | Button |
 |---|---|---|---|
@@ -11,14 +11,14 @@ Open it from the menu-bar item: **Open LMemM** (first row). Closing it only hide
 | Paused by you | the pill's words | grey | Resume |
 | Paused (stepped away) | the pill's words | grey | none |
 | Screen access off | Screen access is off | red | Open System Settings |
-| Screen on, needs restart | Screen access is on | grey | Restart LMemM |
+| Screen on, needs restart | Screen access is on | grey | Restart Trace |
 | Mic off | Mic is off | red | Open System Settings |
 | Private window / app not chosen | the pill's words | grey | none |
 | Setup not finished | Setup is not finished | calm | Finish setup |
 | Getting memory ready | in the model only | calm | none |
 | Memory file unreadable | in the model only | red | Show the file |
 
-Not wired yet: "Getting memory ready" and "unreadable file" (LMemM stops at start when the file is damaged, so the window
+Not wired yet: "Getting memory ready" and "unreadable file" (Trace stops at start when the file is damaged, so the window
 never sees it), and "not running" (the window lives inside the running app).
 
 # Step 5: the project page (read only)
@@ -40,7 +40,7 @@ scanning); showing them is fast (50 ms for 10,000). The window is a fixed size.
 
 - Any thing or note (a Needs you row, a Pick up card, a row in Things, a search hit) opens its own page: the
   title, the projects it is in, its open notes in full, the finished ones, last seen, time spent, visits and what
-  LMemM read from it. Back returns to where you were. Rule P9.
+  Trace read from it. Back returns to where you were. Rule P9.
 - The banner sits at the top of the page's own column, as a soft box with an icon, its words on the left and its one
   button on the right, in the same style as the cards.
 - Scroll bars are always shown, so it is clear what scrolls.
@@ -52,7 +52,7 @@ scanning); showing them is fast (50 ms for 10,000). The window is a fixed size.
 - Scroll bars are the thin macOS overlay kind, over the empty edge of the content, never beside it.
 - The sidebar has its own soft tint and a hairline between it and the page.
 - A thing's page: where it lives, four quiet tiles (last seen, first seen, time spent, visits), each open note in
-  its own box, what LMemM noticed, then "What was on screen" as short passages (source and when, any decision found as
+  its own box, what Trace noticed, then "What was on screen" as short passages (source and when, any decision found as
   a quote, six lines each with "Show more").
 
 # Step 6: notes in the window
@@ -98,7 +98,7 @@ Rules S1–S5 are in `src/suggestions.py` (tests in `tests/test_suggestions.py`)
 - **A project's page:** "Suggested for this project" above its things, one row per thing with **Add** / **Not here**, and **Add all**. Also shown on an empty project.
 - **Dismiss and Not here are permanent** (R14); Add and Create are the same actions as in step 8, so each says what it did and offers Undo (which also brings the proposal back).
 - **The pill and the window share the list.** Answering in either clears it in both; the pill shows the first project proposal waiting.
-- **Stand-ins for the model:** `lmemm.py suggest [NAME] [ID…]` (a project) and `lmemm.py suggest-for PROJECT [ID…]` (things for an existing one; with no ids, the three latest not in it).
+- **Stand-ins for the model:** `trace_cli.py suggest [NAME] [ID…]` (a project) and `trace_cli.py suggest-for PROJECT [ID…]` (things for an existing one; with no ids, the three latest not in it).
 
 ## Step 10: Settings
 
@@ -107,14 +107,14 @@ Rules G1–G7 are in `src/settings_model.py` (tests in `tests/test_settings_mode
 - **You:** first name (same rules as setup) and what you mostly work on.
 - **Apps:** every app, or only the ones you add. Removing the last one means every app, and the line says so. Takes effect immediately, including for the event trail.
 - **Access:** the three permissions read live from macOS with setup's own words and buttons. Red only for a permission that is off.
-- **Privacy:** what LMemM never reads (password managers, banks and sign-in pages, private windows, password fields), and apps you add to **Never remember**, skipped before anything is captured or read.
+- **Privacy:** what Trace never reads (password managers, banks and sign-in pages, private windows, password fields), and apps you add to **Never remember**, skipped before anything is captured or read.
 - **General:** keep screenshots 1, 3, 7 or 30 days (the picture goes; the words and notes stay), the note shortcut, and Reopen setup.
 - **Data:** where memory lives and how big it is, Show in Finder, and Delete all my data (asks first, as in the menu).
 - Every change saves at once, says what it did, and can be undone from the toast. The change is also true in the running app: `Tracker.apply_user` updates the watched apps (and the trail's gate), the never-remember set and the screenshot keep time.
 - `tests/window_smoke.py` now also draws all six Settings pages and the app picker.
 
 ## Step 11: Polish and scale
-- **A real window.** It resizes (minimum 880×560, remembers its size and place), minimises, and the green button makes it full screen. It no longer hides when you go to another app. While it is open LMemM shows in the Dock and ⌘-Tab, so you can come back from any app; closing it returns LMemM to the menu bar only. The page column grows with the window up to 980 wide, then stays centred.
+- **A real window.** It resizes (minimum 880×560, remembers its size and place), minimises, and the green button makes it full screen. It no longer hides when you go to another app. While it is open Trace shows in the Dock and ⌘-Tab, so you can come back from any app; closing it returns Trace to the menu bar only. The page column grows with the window up to 980 wide, then stays centred.
 - **Keys.** ⌘K search, ⌘, Settings, ⌘[ Back, ⌘W close, ⌘M minimise, ⌘Q quit, Esc closes a card, then leaves select, then clears search, then goes back. Not in this step: arrow keys and Return to walk the list.
 - **VoiceOver.** Every tap area is a button named by its words and can be pressed.
 - **Dark mode.** All colours already follow the system; the window background is dynamic.

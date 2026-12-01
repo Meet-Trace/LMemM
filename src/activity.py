@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LMemM - what happened between two screenshots of the same thing.
+Trace - what happened between two screenshots of the same thing.
 
 Works on pixels, so it works in any app: native, downloaded, browser tab,
 canvas apps, games. Needs only the screenshots we already take, plus three

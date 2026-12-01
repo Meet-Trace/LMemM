@@ -1,4 +1,4 @@
-"""LMemM - how long screenshots are kept.
+"""Trace - how long screenshots are kept.
 
 Each thing keeps one thumbnail. It is deleted `SCREENSHOT_DAYS` after it was taken, unless
 the thing is pinned or has an open note (those keep theirs for as long as that holds).

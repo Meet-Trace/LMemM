@@ -1,4 +1,4 @@
-"""LMemM - the first-run window. It draws onboarding.Setup.view() and forwards presses; it decides
+"""Trace - the first-run window. It draws onboarding.Setup.view() and forwards presses; it decides
 nothing (rule S8). Every word, every enabled button and every permission state comes from the
 model, which is tested without a Mac. This file is only layout; the paint is in setup_kit.py.
 
@@ -152,7 +152,7 @@ class SetupWindow:
     def open_rehearsal(self):
         if self.panel.open or self.setup.step != "try":
             return
-        self.panel.show("LMemM setup", self._rehearsed)
+        self.panel.show("Trace setup", self._rehearsed)
 
     def _rehearsed(self, text):
         """The rehearsal card closed. A note that was actually written counts; nothing is stored."""
@@ -348,7 +348,7 @@ class SetupWindow:
         kit.button(body, "Checking…" if view["checking"] else "Refresh status", 0, y, 142, 30,
                    lambda: self._do(self.setup.press, "refresh"), kind="ghost", size=13, weight=600)
         if view["can_retry_restart"]:
-            kit.button(body, "Restart LMemM", CW - 142, y, 142, 30,
+            kit.button(body, "Restart Trace", CW - 142, y, 142, 30,
                        lambda: self._do(self.setup.press, "retry_restart"), kind="ghost", size=13, weight=600)
         y += 38
         y += kit.put_text(body, view["permission_help"], 0, y, CW, 12, 400, kit.mute(), CENTER) + 8
@@ -420,8 +420,8 @@ class SetupWindow:
         state = self.picker
         sheet = kit._KitCanvas.alloc().initWithFrame_(NSMakeRect(0, 0, W, self.h))
         y = 52
-        y += kit.put_text(sheet, "Where should LMemM look?", X, y, CW, 25, 700, align=CENTER) + 8
-        y += kit.put_text(sheet, "Apps installed on this Mac. LMemM looks only at the ones you pick and stays off in every other app.",
+        y += kit.put_text(sheet, "Where should Trace look?", X, y, CW, 25, 700, align=CENTER) + 8
+        y += kit.put_text(sheet, "Apps installed on this Mac. Trace looks only at the ones you pick and stays off in every other app.",
                           X + 10, y, CW - 20, 14, 400, kit.mute(), CENTER) + 16
         box = kit._KitBox.alloc().initWithFocus_(True)               # the search field has the cursor from the start
         box.setFrame_(NSMakeRect(X, y, CW, 38))

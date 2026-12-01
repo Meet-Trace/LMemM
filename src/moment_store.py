@@ -1,4 +1,4 @@
-"""LMemM - where closed moments are kept: one append-only JSONL file per day, 48 hours, owner-only.
+"""Trace - where closed moments are kept: one append-only JSONL file per day, 48 hours, owner-only.
 
 Under <memory_dir>/moments/. `forget.delete_all` removes the whole data folder, so it covers this too;
 `forget(...)` here is the partial form (the last N minutes, or one app).

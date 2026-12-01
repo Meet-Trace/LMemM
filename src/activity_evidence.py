@@ -1,4 +1,4 @@
-"""LMemM - deterministic evidence between visits for activity inference (Step 2, PR 2B). Pure Python, offline.
+"""Trace - deterministic evidence between visits for activity inference (Step 2, PR 2B). Pure Python, offline.
 
     FeatureSet (activity_features.extract)  ->  build_evidence()  ->  EvidenceSet
 

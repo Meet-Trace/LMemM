@@ -100,7 +100,7 @@ class MacFilesCompile(unittest.TestCase):
 
 
 class StandardMethodWiring(unittest.TestCase):
-    """The trail runs inside `lmemm.py start` (macOS-only code, so checked as source on Linux)."""
+    """The trail runs inside `trace_cli.py start` (macOS-only code, so checked as source on Linux)."""
     ROOT = os.path.join(os.path.dirname(__file__), "..")
 
     def src(self, *path):
@@ -108,7 +108,7 @@ class StandardMethodWiring(unittest.TestCase):
             return fh.read()
 
     def test_start_runs_the_trail_unless_told_not_to(self):
-        cli = self.src("lmemm.py")
+        cli = self.src("trace_cli.py")
         self.assertIn('"--no-trail"', cli)
         self.assertIn("trail=not opts.no_trail", cli)
 

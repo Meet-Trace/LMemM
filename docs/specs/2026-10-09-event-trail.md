@@ -4,11 +4,11 @@ Status: draft, **not yet run on a Mac**. Tracking only; turning the trail into m
 
 ## What it is
 
-A second tracker, `lmemm.py trail start`, that works the way ChatGPT's Computer History does: it logs
+A second tracker, `trace_cli.py trail start`, that works the way ChatGPT's Computer History does: it logs
 **events** (app switches, window/title/focus/selection changes, clicks, typing bursts, shortcuts) and
 reads **what apps expose through macOS accessibility** (window title, page URL, the message box's label,
 headings, the selected sidebar row, visible text). No screenshots and no Screen Recording permission.
-It now runs **inside** `lmemm.py start` (turn off with `--no-trail`), and `lmemm.py trail start` runs it alone.
+It now runs **inside** `trace_cli.py start` (turn off with `--no-trail`), and `trace_cli.py trail start` runs it alone.
 Inside the tracker it shares the pause (Pause on the pill, idle, locked) and the "only these apps" list from setup, and
 the old 0.1 s accessibility poll that names the current chat for the pill now wakes on the trail's change notifications
 instead (1 s fallback). **Chat names:** when the trail is sure which chat is open (confidence >= 0.7, no conflicting signals) its name is used for
@@ -63,8 +63,8 @@ keys, long tokens). The app gate runs **before** any accessibility call, and an 
 not even named in the log.
 
 Controls: `trail pause|resume`, `trail forget --last 10 | --app NAME | --all`, `trail status`.
-The per-app choice from first-run setup (`apps.watched`) is honoured: inside `lmemm.py start` the tracker passes
-`user.watch_apps` to the trail's gate. The stand-alone `lmemm.py trail start` does not read it yet.
+The per-app choice from first-run setup (`apps.watched`) is honoured: inside `trace_cli.py start` the tracker passes
+`user.watch_apps` to the trail's gate. The stand-alone `trace_cli.py trail start` does not read it yet.
 
 ## What was tested where
 
@@ -88,11 +88,11 @@ size cap, torn line, file modes), and the CLI.
 ## For you to run on the Mac
 
 ```bash
-python3 lmemm.py trail start            # grant Accessibility (+ Input Monitoring for clicks/typing)
-python3 lmemm.py trail show 60          # switch chats in WhatsApp / ChatGPT tabs / Slack, then look
-python3 lmemm.py trail places --hours 1
-python3 lmemm.py trail status           # full_read_ms p50/p95, observer_notifications > 0 means notifications work
-python3 lmemm.py trail probe            # in an app whose chats come out as the wrong name: saves its tree
+python3 trace_cli.py trail start            # grant Accessibility (+ Input Monitoring for clicks/typing)
+python3 trace_cli.py trail show 60          # switch chats in WhatsApp / ChatGPT tabs / Slack, then look
+python3 trace_cli.py trail places --hours 1
+python3 trace_cli.py trail status           # full_read_ms p50/p95, observer_notifications > 0 means notifications work
+python3 trace_cli.py trail probe            # in an app whose chats come out as the wrong name: saves its tree
 ```
 Things to look for: (1) each chat switch is one `focus` line with the right name; (2) `observer_notifications`
 is 6 for the app in front; if it is 0 the trail still works but at about 1 s delay; (3) `full_read_ms p95`
@@ -102,7 +102,7 @@ their accessibility tree, which costs them some work; it is switched back off on
 ## Decisions taken (change in `config.py`)
 
 - 48 h retention, 50 MB cap. - Text inside text boxes is not read. - Screenshot fallback on. -
-  The trail runs with `lmemm.py start` by default.
+  The trail runs with `trace_cli.py start` by default.
 
 ## Not done
 

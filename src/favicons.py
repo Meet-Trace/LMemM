@@ -42,7 +42,7 @@ def stores(support=None):
 
 
 def _read(path, url, origin):
-    tmp = tempfile.mkdtemp(prefix="lmemm-fav-")
+    tmp = tempfile.mkdtemp(prefix="trace-fav-")
     try:
         copy = os.path.join(tmp, "Favicons")
         shutil.copy2(path, copy)

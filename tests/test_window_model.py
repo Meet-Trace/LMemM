@@ -23,7 +23,7 @@ class BannerTests(unittest.TestCase):
     def test_when_all_is_well_there_is_no_banner_and_it_says_what_it_watches(self):
         v = wm.view(FINE)
         self.assertIsNone(v["banner"])
-        self.assertEqual((v["heading"], v["line"]), ("LMemM", "Watching: Every app"))
+        self.assertEqual((v["heading"], v["line"]), ("Trace", "Watching: Every app"))
         apps = [{"id": "a", "name": "Chrome"}, {"id": "b", "name": "VS Code"}]
         self.assertEqual(wm.view(FINE, watch_apps=apps)["line"], "Watching: Only Chrome, VS Code")
 
@@ -63,7 +63,7 @@ class BannerTests(unittest.TestCase):
         self.assertEqual(button(paused()), ("Resume", "resume"))
         self.assertIsNone(button(paused("away")))                      # resumes by itself: nothing to do
         self.assertEqual(button(status(screen=False)), ("Open System Settings", "access"))
-        self.assertEqual(button(status(screen=False, restart=True)), ("Restart LMemM", "restart"))
+        self.assertEqual(button(status(screen=False, restart=True)), ("Restart Trace", "restart"))
         self.assertEqual(button(status(mic_off=True)), ("Open System Settings", "access"))
         self.assertIsNone(button(status(private=True)))
         self.assertIsNone(button(status(unwatched=True)))

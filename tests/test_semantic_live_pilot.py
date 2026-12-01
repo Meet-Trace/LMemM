@@ -14,7 +14,7 @@ class PilotTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); self.base=Path(self.tmp.name).resolve()
   self.roots=[self.base/'one',self.base/'two']
   for r in self.roots:r.mkdir();(r/'a.py').write_text('hello')
-  self.now=datetime.now(timezone.utc).timestamp(); self.focus=Focus(1,10,(0,0,800,600),title='LMemM '+'a'*32);self.seq=0
+  self.now=datetime.now(timezone.utc).timestamp(); self.focus=Focus(1,10,(0,0,800,600),title='Trace '+'a'*32);self.seq=0
   self.p=Pilot(self.base/'pilot',self.roots,clock=lambda:self.now,focus_provider=lambda:self.focus)
  def tearDown(self):self.p.close();self.tmp.cleanup()
  def send(self,kind,root=0):

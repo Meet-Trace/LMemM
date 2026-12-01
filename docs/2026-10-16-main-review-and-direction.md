@@ -35,7 +35,7 @@ the retained evidence and conservative backend decision/task extraction.
 1. A late AskCodex response from Alpha appeared after selecting Beta. Answers
    now carry project/grant/request identity and are discarded after a switch,
    close, revoke or time-filter change. The selected period is passed to Codex.
-2. Every project used one `lmemm_memory` Codex entry: connecting Beta replaced
+2. Every project used one `trace_memory` Codex entry: connecting Beta replaced
    Alpha, and revoking Alpha removed Beta. Each grant now gets a stable unique
    MCP entry. AskCodex explicitly supplies its selected grant per invocation,
    including restored or legacy connections. Add/remove operations are serialized
@@ -66,7 +66,7 @@ configuration. It passed with one context call and both exact expected citation
 IDs. It did not mutate global Codex configuration or send personal memories.
 See [hosted evidence](benchmarks/project-memory/hybrid-mvp/codex-oct16.json).
 
-This is a checkout-linked alias app. Moving `dist/LMemM.app` to another Mac does
+This is a checkout-linked alias app. Moving `dist/Trace.app` to another Mac does
 not ship its repo, venv, model assets or data. Standalone distribution, signing/
 notarization, fresh permission onboarding on another Mac, formal sustained
 resource/crash acceptance and external users remain unverified launch work.

@@ -18,7 +18,7 @@ from semantic_memory.live_bridge import read_private_json
 async def check_mcp(binary,connection,pid,env):
     from mcp import ClientSession,StdioServerParameters
     from mcp.client.stdio import stdio_client
-    params=StdioServerParameters(command=str(binary),args=['--lmemm-worker','mcp','--config',connection['config_path']],env=env,cwd='/private/tmp')
+    params=StdioServerParameters(command=str(binary),args=['--trace-worker','mcp','--config',connection['config_path']],env=env,cwd='/private/tmp')
     async with stdio_client(params) as (read,write):
         async with ClientSession(read,write) as session:
             await session.initialize()
@@ -33,19 +33,19 @@ async def check_mcp(binary,connection,pid,env):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--app',type=Path,required=True);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--model-cache',type=Path)
     args=parser.parse_args();report={'synthetic_only':True}
-    with tempfile.TemporaryDirectory(prefix='LMemM Installed Test ') as tmp:
-        base=Path(tmp);installed=base/'LMemM.app';shutil.copytree(args.app,installed,symlinks=True)
-        binary=installed/'Contents/MacOS/LMemM'
+    with tempfile.TemporaryDirectory(prefix='Trace Installed Test ') as tmp:
+        base=Path(tmp);installed=base/'Trace.app';shutil.copytree(args.app,installed,symlinks=True)
+        binary=installed/'Contents/MacOS/Trace'
         env={k:v for k,v in os.environ.items() if k not in {'PYTHONPATH','PYTHONHOME','VIRTUAL_ENV','EXECUTABLEPATH','RESOURCEPATH'}}
         env['PATH']='/usr/bin:/bin:/usr/sbin:/sbin'
-        diagnostics=subprocess.run([str(binary),'--lmemm-worker','diagnostics'],env=env,cwd=base,capture_output=True,text=True,timeout=30)
+        diagnostics=subprocess.run([str(binary),'--trace-worker','diagnostics'],env=env,cwd=base,capture_output=True,text=True,timeout=30)
         assert diagnostics.returncode==0,diagnostics.stderr
         info=json.loads(diagnostics.stdout.strip());assert Path(info['resources']).resolve().is_relative_to(base.resolve())
         report['copied_app_diagnostics']=info
         directory=base/'data/semantic';r,w=os.pipe()
         log=base/'service.log'
         with log.open('w') as stream:
-            child=subprocess.Popen([str(binary),'--lmemm-worker','memory-service','--data-dir',str(directory),'--control-fd',str(r),'--headless'],env=env,cwd=base,pass_fds=(r,),stdout=stream,stderr=stream)
+            child=subprocess.Popen([str(binary),'--trace-worker','memory-service','--data-dir',str(directory),'--control-fd',str(r),'--headless'],env=env,cwd=base,pass_fds=(r,),stdout=stream,stderr=stream)
         os.close(r)
         try:
             deadline=time.monotonic()+45
@@ -64,7 +64,7 @@ def main():
             from semantic_memory.browser_host import write_message,read_message
             import io
             encoded=io.BytesIO();write_message(encoded,message)
-            host=subprocess.run([str(binary),'--lmemm-worker','browser-host','--config',str(directory/'browser-host.json'),'chrome-extension://'+'a'*32+'/'],input=encoded.getvalue(),capture_output=True,env=env,cwd=base,timeout=30)
+            host=subprocess.run([str(binary),'--trace-worker','browser-host','--config',str(directory/'browser-host.json'),'chrome-extension://'+'a'*32+'/'],input=encoded.getvalue(),capture_output=True,env=env,cwd=base,timeout=30)
             assert host.returncode==0,host.stderr.decode(errors='replace')
             response=read_message(io.BytesIO(host.stdout));assert response['ok'],response
             report['bundled_browser_host']=True
@@ -85,7 +85,7 @@ def main():
             from semantic_memory.intentional_sources import NATIVE_APP,BROWSER_APP,BROWSER_SCOPE
             connection=call('connect_agent',dict(client_id='synthetic-mcp',project_ids=[pid],app_ids=[NATIVE_APP,BROWSER_APP],origins=[BROWSER_SCOPE],disclosure_approved=True))
             report['bundled_mcp']=asyncio.run(check_mcp(binary,connection,pid,env))
-            report['permission_probe']=subprocess.run([str(binary),'--lmemm-worker','permission-probe'],env=env,cwd=base,capture_output=True,text=True,timeout=10).returncode==0
+            report['permission_probe']=subprocess.run([str(binary),'--trace-worker','permission-probe'],env=env,cwd=base,capture_output=True,text=True,timeout=10).returncode==0
         finally:
             os.close(w)
             try:child.wait(timeout=10)

@@ -21,7 +21,7 @@ def status(**changes):
 class ViewTests(unittest.TestCase):
     def test_when_all_is_well_it_says_what_it_is_watching_and_has_no_badge(self):
         v = menu_model.view(FINE)
-        self.assertEqual((v["mark"], v["tone"], v["title"], v["line"]), (None, "ok", "LMemM is watching", "Every app"))
+        self.assertEqual((v["mark"], v["tone"], v["title"], v["line"]), (None, "ok", "Trace is watching", "Every app"))
         self.assertEqual(v["icon"], {"badge": None, "glyph": None})
 
     def test_it_names_the_apps_you_chose(self):
@@ -53,12 +53,12 @@ class ViewTests(unittest.TestCase):
     def test_quit_is_always_the_last_row(self):
         for s in (FINE, status(paused="manual"), status(screen=False)):
             rows = menu_model.view(s)["rows"]
-            self.assertEqual(rows[-1], {"id": "quit", "title": "Quit LMemM", "key": "q"})
+            self.assertEqual(rows[-1], {"id": "quit", "title": "Quit Trace", "key": "q"})
 
     def test_pause_is_a_plain_row_with_the_pills_three_choices(self):
         rows = menu_model.view(FINE, now=NOW)["rows"]
         pause = next(r for r in rows if r["id"] == "pause")
-        self.assertEqual(pause["title"], "Pause LMemM")
+        self.assertEqual(pause["title"], "Pause Trace")
         self.assertEqual([c["id"] for c in pause["children"]], ["pause:hour", "pause:tomorrow", "pause:until_resume"])
         self.assertEqual([c["title"] for c in pause["children"]], ["1 hour", "Until tomorrow", "Until I resume"])
         self.assertEqual(pause["children"][0]["detail"], "Back on at 4:00 PM")
@@ -69,9 +69,9 @@ class ViewTests(unittest.TestCase):
         self.assertEqual(ids(menu_model.view(FINE, now=NOW)["rows"]),
                          ["open", "ask_trace", "add_note", "-", "pause", "-", "settings", "access", "setup", "-", "delete", "-", "quit"])
         titles = [r["title"] for r in menu_model.view(FINE, now=NOW)["rows"] if r["id"] != "-"]
-        self.assertEqual(titles, ["Open LMemM", "Ask Trace", "Add a note", "Pause LMemM", "Settings…", "Check access…", "Reopen setup…",
-                                  "Delete all my data…", "Quit LMemM"])
-        self.assertNotIn("Open project page", titles)              # the window is "Open LMemM"; no project page yet
+        self.assertEqual(titles, ["Open Trace", "Ask Trace", "Add a note", "Pause Trace", "Settings…", "Check access…", "Reopen setup…",
+                                  "Delete all my data…", "Quit Trace"])
+        self.assertNotIn("Open project page", titles)              # the window is "Open Trace"; no project page yet
 
     def test_dividers_never_start_end_or_double_up(self):
         for s in (FINE, status(paused="manual"), status(paused="away"), status(screen=False),
@@ -100,7 +100,7 @@ class ViewTests(unittest.TestCase):
 
     def test_when_macos_only_needs_a_restart_the_menu_says_so_first(self):
         v = menu_model.view(status(screen=False, restart=True), now=NOW)
-        self.assertEqual((v["title"], v["line"], v["mark"]), ("Screen access is on", "Restart LMemM to finish.", "screen_off"))
+        self.assertEqual((v["title"], v["line"], v["mark"]), ("Screen access is on", "Restart Trace to finish.", "screen_off"))
         self.assertEqual(ids(v["rows"])[:3], ["restart", "-", "open"])
         plain = menu_model.view(status(screen=False), now=NOW)
         self.assertEqual(plain["title"], "Screen access is off")

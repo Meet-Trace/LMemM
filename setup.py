@@ -1,8 +1,8 @@
-"""Build LMemM.app (macOS):  ./build_app.sh   (alias build, uses this repo and its data/)
+"""Build Trace.app (macOS):  ./build_app.sh   (alias build, uses this repo and its data/)
 
-LSUIElement keeps it out of the Dock: LMemM lives in the menu bar and as the pill.
+LSUIElement keeps it out of the Dock: Trace lives in the menu bar and as the pill.
 Permissions (Screen Recording, Accessibility, Input Monitoring, Microphone) are granted to
-LMemM.app itself, not to the terminal it happens to be started from.
+Trace.app itself, not to the terminal it happens to be started from.
 """
 from setuptools import setup
 from pathlib import Path
@@ -11,7 +11,7 @@ import sys
 STANDALONE='-A' not in sys.argv and '--alias' not in sys.argv
 resources=[]
 if STANDALONE:
-    resources=[('', ['lmemm.py','packaging/standalone.json'])]
+    resources=[('', ['trace_cli.py','packaging/standalone.json'])]
     for directory in ('src','semantic_memory','scripts','packaging','assets','extensions','bin'):
         grouped={}
         for path in Path(directory).rglob('*'):
@@ -21,18 +21,18 @@ if STANDALONE:
 
 OPTIONS = {
     "argv_emulation": False,
-    "iconfile": "assets/LMemM.icns",
+    "iconfile": "assets/Trace.icns",
     "plist": {
-        "CFBundleName": "LMemM",
-        "CFBundleDisplayName": "LMemM",
+        "CFBundleName": "Trace",
+        "CFBundleDisplayName": "Trace",
         "CFBundleIdentifier": "com.adityakhuntia.lmemm",
         "CFBundleShortVersionString": "0.1.0",
         "LSUIElement": True,
         "LSEnvironment": {"PYTHONUTF8": "1", "LANG": "en_US.UTF-8"},   # an app has no shell locale: files would read as ASCII
         "NSHighResolutionCapable": True,
-        "NSMicrophoneUsageDescription": "LMemM listens when you press the note shortcut.",
-        "NSSpeechRecognitionUsageDescription": "LMemM turns your spoken note into text on this Mac.",
-        "NSAppleEventsUsageDescription": "LMemM reads the address of the browser tab you are on.",
+        "NSMicrophoneUsageDescription": "Trace listens when you press the note shortcut.",
+        "NSSpeechRecognitionUsageDescription": "Trace turns your spoken note into text on this Mac.",
+        "NSAppleEventsUsageDescription": "Trace reads the address of the browser tab you are on.",
     },
 }
 if STANDALONE:

@@ -1,4 +1,4 @@
-"""LMemM - the same reasoning as project_reasoner, asked as small questions a small local model can answer.
+"""Trace - the same reasoning as project_reasoner, asked as small questions a small local model can answer.
 
 A 3B model asked "describe, group, and pick or create a project" in one go took the easy way out and
 filed a whole day into the first project it made. So each sitting is reasoned about in steps, and no

@@ -226,8 +226,8 @@ class ChatTests(unittest.TestCase):
         self.assertEqual((a["kind"], a["name"], a["confidence"]), ("ai_chat", "memModel - Claude Code", 0.9))
 
     def test_vscode_file_and_folder(self):
-        p = place("Code", "com.microsoft.VSCode", snap(title="tracker.py — LMemM — Visual Studio Code"))
-        self.assertEqual((p["kind"], p["name"], p["container"]), ("code", "tracker.py", "LMemM"))
+        p = place("Code", "com.microsoft.VSCode", snap(title="tracker.py — Trace — Visual Studio Code"))
+        self.assertEqual((p["kind"], p["name"], p["container"]), ("code", "tracker.py", "Trace"))
 
 
 class StandardPipelineNameTests(unittest.TestCase):

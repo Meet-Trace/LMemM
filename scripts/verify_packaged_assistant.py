@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic packaged assistant qualification; no capture or external model call.
 
-Run through the candidate's --lmemm-worker assistant-check entry. Real Codex
+Run through the candidate's --trace-worker assistant-check entry. Real Codex
 discovery/sign-in is checked; generation uses a labelled injected test provider.
 This is backend/IPC qualification, not physical native acceptance.
 """

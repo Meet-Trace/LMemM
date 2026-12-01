@@ -1,4 +1,4 @@
-"""LMemM - the time-aware background: which background lies behind the window.
+"""Trace - the time-aware background: which background lies behind the window.
 
 Pure logic, no AppKit (the window draws what this decides). Four periods of the day, from config.AMBIENT_SCHEDULE
 (morning, afternoon, evening, night). Each has its artwork (ambient.py draws it) and, until the artwork files are

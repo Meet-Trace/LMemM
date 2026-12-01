@@ -1,4 +1,4 @@
-"""LMemM - project grouping as a graph, built so a tiny local model (about 1B) can do its part well. Prototype.
+"""Trace - project grouping as a graph, built so a tiny local model (about 1B) can do its part well. Prototype.
 
 Tiny models fail when asked to judge ("is this part of that bigger project?") or to name things freely:
 they follow the first option or lump everything together. They are good at two narrow jobs:

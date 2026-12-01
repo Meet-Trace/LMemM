@@ -1,4 +1,4 @@
-"""LMemM - the project page, as data. Plain functions, no UI, all tested.
+"""Trace - the project page, as data. Plain functions, no UI, all tested.
 
 The page answers one question: "where was I?". Everything here is read only: it looks at the
 project tree (projects.py) and the remembered things and returns what to show. window.py
@@ -27,7 +27,7 @@ draws it and forwards presses to `press()`; it decides nothing.
         writes the same notes as the pill, so a tick in either is a tick in both.
     P9  Any thing, and any note of it, opens its own page: the whole title, where it lives (and
         the other projects it is in), the open notes in full, the finished ones, when you last
-        saw it and how long you spent, and what LMemM read from it. Back returns to the page you
+        saw it and how long you spent, and what Trace read from it. Back returns to the page you
         came from, scrolled to the top of it.
 """
 
@@ -356,7 +356,7 @@ def home(reg, items, counts, now, sugg=None):
     cards = [{"id": p, "name": reg["projects"][p]["name"], "hue": hue(p), "line": _count_line(counts[p], _subs(reg, p))}
              for p in top]
     if not top and not items:
-        empty = {"title": "Nothing here yet", "line": "LMemM is learning what you work on. Things appear here by themselves."}
+        empty = {"title": "Nothing here yet", "line": "Trace is learning what you work on. Things appear here by themselves."}
     elif not top:
         empty = {"title": "No projects yet", "line": "Your things are saved. Projects you make will appear here."}
     else:
@@ -485,7 +485,7 @@ _NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"
 
 
 def observed(item, url, open_notes):
-    """What LMemM saw and what you wrote, in one plain sentence or two, built only from stored facts (never the
+    """What Trace saw and what you wrote, in one plain sentence or two, built only from stored facts (never the
     model): where you were, and how many reminders you left yourself."""
     host = favicons.host_of(url) if url else None
     place = host or item.get("app") or ""
@@ -506,7 +506,7 @@ def _shots_dir():
 
 
 def thing_page(reg, item, now, fading=(), shots_dir=None):
-    """Everything LMemM knows about one thing, read only (P9)."""
+    """Everything Trace knows about one thing, read only (P9)."""
     main = projects._main(item)
     places = [{"id": p, "name": projects.get(reg, p)["name"], "hue": hue(p), "main": p == main,
                "path": " › ".join(projects.path_names(reg, p))}

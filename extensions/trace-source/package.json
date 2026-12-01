@@ -1,0 +1,10 @@
+{
+ "name":"lmemm-source", "displayName":"Trace Project Memory", "publisher":"lmemm", "version":"0.1.1",
+ "engines":{"vscode":"^1.85.0"}, "main":"./extension.js", "activationEvents":["onCommand:lmemm.connect","onUri"],
+ "capabilities":{"untrustedWorkspaces":{"supported":false},"virtualWorkspaces":false},
+ "contributes":{"commands":[
+  {"command":"lmemm.connect","title":"Trace: Connect Project Memory"},
+  {"command":"lmemm.pause","title":"Trace: Pause Source Sharing"},
+  {"command":"lmemm.stop","title":"Trace: Disconnect Source Sharing"},
+  {"command":"lmemm.note","title":"Trace: Record Intentional Project Note"}]}
+}

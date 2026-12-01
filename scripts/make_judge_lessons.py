@@ -48,7 +48,7 @@ import project_reasoner_ai as ai  # noqa: E402
 import project_reasoner_graph as graph  # noqa: E402
 
 TEST_THEMES = ("wedding", "fundrais", "investor", "marathon", "running", "pricing", "market sizing", "goa",
-               "lmemm", "northwind", "kestrel", "diabetes",
+               "trace", "northwind", "kestrel", "diabetes",
                # near relatives of the no-shared-words day, so it tests reading, not recall of a lesson
                "fitness", "gym", "cycling", "triathlon", "sangeet", "mehendi", "ceremony", "seed round", "angel",
                "venture", "pitch deck")

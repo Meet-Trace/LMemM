@@ -40,14 +40,14 @@ Normal tracker: one process, two threads, plain files. The experimental pilot is
 | `trail_engine.py` | when to look (Scheduler), what may be looked at (Gate), what to log (Engine) | no |
 | `trail_store.py` | the event trail on disk: JSONL per day, 48 h retention, forget | no |
 | `trail_mac.py` | AX observers, workspace notifications, listen-only event tap, screenshot fallback | **yes** |
-| `trail_cli.py` | `lmemm.py trail ...` | no (`start`, `probe` use `trail_mac`) |
-| `lmemm.py` | CLI: the interactive menu, and one direct command per menu item | no |
+| `trail_cli.py` | `trace_cli.py trail ...` | no (`start`, `probe` use `trail_mac`) |
+| `trace_cli.py` | CLI: the interactive menu, and one direct command per menu item | no |
 
 Rules that keep this cohesive:
 
 - Only `macos.py`, `dictation.py`, `widget.py`, `input_monitor.py`, `resolver.py`, `trail_mac.py` (and `LiveNode` in `trail_ax.py`) touch macOS APIs,
   so everything else is testable with plain data.
-- Nothing imports `tracker` or `lmemm`. Dependencies point inward toward `config`.
+- Nothing imports `tracker` or `trace`. Dependencies point inward toward `config`.
 - Paths come from `config.paths()` at call time, never module globals. Tests point
   everything at a temp directory with `config.use_paths(dir)`.
 - `.index.json` is the source of truth. Readable files are derived from it on every save.
@@ -101,7 +101,7 @@ All the knobs are in `config.py`.
   added since the last reminder.
 - `notes.project_of` derives the project. `notes.pending_view` builds the grouped view
   for both the CLI and `pending.json`.
-- `lmemm.py notes done` goes through the running tracker's control file (applied under
+- `trace_cli.py notes done` goes through the running tracker's control file (applied under
   its lock). If the tracker is stopped, it writes `.index.json` directly and records a
   provenance contribution so session deletion stays consistent.
 
@@ -135,7 +135,7 @@ and why*:
   slipped past `memory_content`'s own filter) with `_clean`.
 - `by_project` / `for_session` / `since`: group distilled things by `notes.project_of`,
   scoped to one session's timeline or a day range.
-- `export()` / `lmemm.py context`: builds the document, writes it to
+- `export()` / `trace_cli.py context`: builds the document, writes it to
   `data/memory/context/<session or range>.json`, and returns it for printing.
 
 No screenshots, item ids, triggers, per-visit timing or activity-category seconds appear
@@ -143,13 +143,13 @@ anywhere in the output.
 
 ## Talking to a running tracker
 
-`.lmemm.pid` names the process. `lmemm.py pause|resume|notes done` write a PID-scoped
-`.lmemm.control.json`, which the tracker applies on its next tick. `status` reads
-`.lmemm.status.json`. `pin` and `note` use SIGUSR1 / SIGUSR2.
+`.trace.pid` names the process. `trace_cli.py pause|resume|notes done` write a PID-scoped
+`.trace.control.json`, which the tracker applies on its next tick. `status` reads
+`.trace.status.json`. `pin` and `note` use SIGUSR1 / SIGUSR2.
 
-## The menu (lmemm.py)
+## The menu (trace_cli.py)
 
-`lmemm.py` with no arguments calls `interactive_menu()` instead of starting the tracker
+`trace_cli.py` with no arguments calls `interactive_menu()` instead of starting the tracker
 (any explicit subcommand, including `start`, still goes straight there - this only
 changes the bare-invocation default). `MENU` is one list of `MenuItem(key, label, hint,
 hint_example, action)`; `action` is the same `cmd_*` function the direct command uses, so
@@ -196,7 +196,7 @@ and the [benchmark index](docs/benchmarks/project-memory/README.md) for measured
 
 ## Live semantic pilot
 
-`extensions/lmemm-source` reads bounded visible editor ranges using VS Code APIs.
+`extensions/trace-source` reads bounded visible editor ranges using VS Code APIs.
 Connect opens a transient tab with a random client challenge. `live_focus.py`
 checks secure-input state, focused AX element/owner/window and a unique CG geometry
 match; registration also requires the native title challenge. A client cannot

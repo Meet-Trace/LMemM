@@ -1,4 +1,4 @@
-"""LMemM - evaluation that shows abstention: how much a replay assigned, how right that was, and what it left out.
+"""Trace - evaluation that shows abstention: how much a replay assigned, how right that was, and what it left out.
 
 Step 2, PR 2A (docs/adr/0003-activity-inference-design.md, 13.7 and 14.2). Works on a Result (activity_contract) and
 moment-level gold (activity_eval: {moment_id: set of labels}, empty set = noise, missing = unlabelled), so it can

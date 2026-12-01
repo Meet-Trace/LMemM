@@ -11,14 +11,17 @@ def standalone_resources():
 
 
 def native_executable():
-    native=Path(os.environ.get('EXECUTABLEPATH',Path(sys.executable).parent/'LMemM'))
-    if not native.is_file():raise ValueError('LMemM app launcher is missing; reinstall the app')
+    native=Path(os.environ.get('EXECUTABLEPATH',Path(sys.executable).parent/'Trace'))
+    if not native.is_file():
+        legacy=Path(sys.executable).parent/'LMemM'
+        if legacy.is_file():native=legacy
+        else:raise ValueError('Trace app launcher is missing; reinstall the app')
     return str(native)
 
 
 def worker_argv(mode,arguments=()):
     resources=standalone_resources()
-    if resources:return [native_executable(),'--lmemm-worker',mode,*arguments]
+    if resources:return [native_executable(),'--trace-worker',mode,*arguments]
     files={'memory-service':'scripts/project_memory_service.py','embedding-service':'scripts/local_embedding_server.py',
            'mcp':'scripts/project_memory_mcp.py','permission-probe':'scripts/probe_permissions.py','browser-host':'packaging/browser_host_main.py'}
     if mode not in files:raise ValueError('Unknown worker mode')
@@ -29,7 +32,7 @@ def python_executable():
         if standalone_resources():raise ValueError('Use bundled worker entry points in the installed app')
         python=Path(__file__).resolve().parents[1]/'.venv/bin/python'
         if python.is_file():return str(python)  # Resolving this symlink loses pyvenv.cfg.
-        raise ValueError('The checkout virtual environment is missing. Rebuild LMemM after installing requirements.')
+        raise ValueError('The checkout virtual environment is missing. Rebuild Trace after installing requirements.')
     return sys.executable
 
 def launch_argv(arguments):

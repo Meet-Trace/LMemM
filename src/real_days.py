@@ -1,4 +1,4 @@
-"""LMemM - turn your own memory.json and session timelines into day files you can label and score.
+"""Trace - turn your own memory.json and session timelines into day files you can label and score.
 
 Read-only: it never writes to memory.json or sessions/. The day files it writes hold your real screen
 text, so they go under the data directory (git-ignored) and must never be committed or uploaded.

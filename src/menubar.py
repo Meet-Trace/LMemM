@@ -1,4 +1,4 @@
-"""LMemM - the menu-bar item: the icon and its menu. It draws menu_model.view() and forwards
+"""Trace - the menu-bar item: the icon and its menu. It draws menu_model.view() and forwards
 clicks; it decides nothing (rule M1-M3 in menu_model.py). Only the drawing is here, so a Mac is
 needed to look at it; the words, marks and rows are tested in test_menu_model.py.
 

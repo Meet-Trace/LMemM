@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LMemM - one record of what was seen, for both readers.
+Trace - one record of what was seen, for both readers.
 
 The screenshot tracker (OCR) and the accessibility trail (the app's own text) each describe the same
 screen. Both write an `Observation`; `merge()` turns observations of one place into one list of lines that

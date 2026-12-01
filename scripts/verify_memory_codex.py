@@ -9,7 +9,7 @@ from semantic_memory.contracts import SourceEnvelope,TextSpan
 from semantic_memory.chunks import index_source
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--allow-agent-disclosure',action='store_true');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
 if not a.allow_agent_disclosure:p.error('Explicit approval to send synthetic snippets to Codex is required')
-with tempfile.TemporaryDirectory(prefix='lmemm-codex-synthetic-') as tmp:
+with tempfile.TemporaryDirectory(prefix='trace-codex-synthetic-') as tmp:
     root=Path(tmp)/'synthetic-project';root.mkdir();root=root.resolve()
     service=MemoryService(Path(tmp)/'memory',focus_provider=lambda:None,clock=lambda:1790812800)
     server=None

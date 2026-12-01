@@ -1,6 +1,6 @@
-"""LMemM - the window, as data. Plain functions, no UI, all tested.
+"""Trace - the window, as data. Plain functions, no UI, all tested.
 
-The window opens with one question answered at the top: what state is LMemM in? The rest of
+The window opens with one question answered at the top: what state is Trace in? The rest of
 the window (projects, notes) arrives in later steps; this file only decides the banner.
 window.py draws it and forwards the button press; it decides nothing.
 
@@ -27,7 +27,7 @@ MEMORY_OK, MEMORY_LOADING, MEMORY_FIRST_RUN, MEMORY_DAMAGED = "ok", "loading", "
 ACTIONS = {
     "paused:manual": ("Resume", "resume"),
     "screen_off": ("Open System Settings", "access"),
-    "restart": ("Restart LMemM", "restart"),
+    "restart": ("Restart Trace", "restart"),
     "mic_off": ("Open System Settings", "access"),
     "first_run": ("Finish setup", "setup"),
     "damaged": ("Show the file", "show_file"),
@@ -35,8 +35,8 @@ ACTIONS = {
 
 STATE_WORDS = {
     MEMORY_LOADING: ("Getting your memory ready", "This takes a moment."),
-    MEMORY_FIRST_RUN: ("Setup is not finished", "LMemM will start remembering once you finish."),
-    MEMORY_DAMAGED: ("LMemM cannot read its memory", "Nothing was changed. Your memory file may be damaged."),
+    MEMORY_FIRST_RUN: ("Setup is not finished", "Trace will start remembering once you finish."),
+    MEMORY_DAMAGED: ("Trace cannot read its memory", "Nothing was changed. Your memory file may be damaged."),
 }
 
 
@@ -66,7 +66,7 @@ def view(status, memory=MEMORY_OK, watch_apps=()):
     """The whole window: {"banner", "heading", "line"}. heading and line are the quiet
     answer shown when there is no banner, and under it otherwise."""
     return {"banner": banner(status, memory, watch_apps),
-            "heading": "LMemM",
+            "heading": "Trace",
             "line": "Watching: " + menu_model.watching_line(watch_apps)
                     if memory == MEMORY_OK else ""}
 

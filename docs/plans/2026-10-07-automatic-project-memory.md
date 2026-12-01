@@ -50,7 +50,7 @@ and remaining gaps: [implementation status](../semantic-project-memory-status.md
 
 Create a `semantic_memory/` package: `contracts.py` (immutable envelopes/types), `policy.py` (scope/identity), `store.py` (transactions/schema), `episodes.py` (bounded episodes), `inference.py` (validation/scheduler), `relationships.py` (support/corrections), `retrieval.py` (context packet), `retention.py` (budgets/deletion), `local_runtime.py` (selected runtime adapter), `evaluation.py` (labelled scoring/benchmarks).
 
-Use `data/memory/semantic.sqlite3` as the eventual default, accessed through a new `config.Paths.semantic_file` property. Tests and evaluation always pass temporary/disposable paths. Expose initial developer commands through `scripts/evaluate_project_memory.py`, not the tracking startup path. Normal `lmemm.py` startup must not load a model or begin semantic ingestion.
+Use `data/memory/semantic.sqlite3` as the eventual default, accessed through a new `config.Paths.semantic_file` property. Tests and evaluation always pass temporary/disposable paths. Expose initial developer commands through `scripts/evaluate_project_memory.py`, not the tracking startup path. Normal `trace_cli.py` startup must not load a model or begin semantic ingestion.
 
 Tests: `tests/test_semantic_store.py`, `test_semantic_episodes.py`, `test_semantic_inference.py`, `test_semantic_relationships.py`, `test_semantic_retention.py`, `test_semantic_retrieval.py`, `test_semantic_evaluation.py`. Fixtures: `tests/fixtures/project_memory/` with development and held-out manifests. No fixtures copied from private `data/`.
 

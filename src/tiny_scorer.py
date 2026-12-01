@@ -1,4 +1,4 @@
-"""LMemM - read a tiny model's confidence instead of its written answer. Research prototype.
+"""Trace - read a tiny model's confidence instead of its written answer. Research prototype.
 
 Earlier tests asked gemma3:1b to *write* "yes" or "no" and it wrote "yes" to 59-60 of 60 pairs; asked
 to pick one of several cards, it always wrote the first. That measures the model's habits when it

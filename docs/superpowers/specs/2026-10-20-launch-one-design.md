@@ -45,7 +45,7 @@ Use a Manifest V3 Chrome extension with explicit user gestures and activeTab,
 scripting and nativeMessaging permissions; avoid persistent all-sites access.
 Approved low-friction flow: choose a destination
 project on first use, then remember it. Highlight text and use a configurable
-keyboard shortcut or right-click Save to LMemM to save the selection. Clicking
+keyboard shortcut or right-click Save to Trace to save the selection. Clicking
 the extension action saves the selection when present, otherwise bounded visible
 page text. No mandatory preview or project picker after setup. The destination
 is visible in the extension badge/title and every confirmation. An accessible

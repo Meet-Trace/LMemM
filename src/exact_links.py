@@ -1,4 +1,4 @@
-"""LMemM - exact links: facts the computer can check without judging. Beta; config.FINDER_EXACT_LINKS turns them off.
+"""Trace - exact links: facts the computer can check without judging. Beta; config.FINDER_EXACT_LINKS turns them off.
 
 A link says that two windows are the SAME THING seen again, never that two different things belong to one project.
 Two kinds, both checked from names alone:

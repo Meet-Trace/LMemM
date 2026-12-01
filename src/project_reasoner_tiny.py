@@ -1,4 +1,4 @@
-"""LMemM - project reasoning shaped for a tiny model (under 1B parameters). Prototype.
+"""Trace - project reasoning shaped for a tiny model (under 1B parameters). Prototype.
 
 A tiny model cannot judge "are these two strands of one bigger piece of work?". It can fill in a short
 blank and pick from a numbered list. So every question here is one of those two, and plain code does
@@ -7,9 +7,9 @@ the grouping:
     1. Topic      For each place: "Which client, product, trip or subject is this for? 1-3 words, or none."
                   The card is small (title, details, a few telling lines) and lists the titles of the other
                   places open in the same sitting, so what you were doing around it still counts: a Slack
-                  message open next to the LMemM code is read in that light.
+                  message open next to the Trace code is read in that light.
     2. Same as?   If the topic is not already a known topic (spelling ignored), "Is <topic> the same client,
-                  product or trip as one of these? 1) Northwind 2) LMemM ... 0) none". A number, nothing else.
+                  product or trip as one of these? 1) Northwind 2) Trace ... 0) none". A number, nothing else.
     3. Part       For each place: "Which part of <topic> is it about? 1-3 words." Matched the same way within
                   that topic, which gives sub-projects.
     4. Decide     After the day: a topic with at least NEW_PROJECT_MIN places becomes a project named after the

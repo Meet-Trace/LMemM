@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import config
-import lmemm
+import trace_cli
 import macos
 import notes
 import resolver
@@ -40,7 +40,7 @@ class NoteModelTests(unittest.TestCase):
 
     def test_project_of(self):
         self.assertEqual(notes.project_of(item("a", kind="code_file", app="VS Code",
-                                               state={"file": "x.py", "project": "LMemM"})), "LMemM")
+                                               state={"file": "x.py", "project": "Trace"})), "Trace")
         self.assertEqual(notes.project_of(item("b")), "Q3 plan")
         self.assertEqual(notes.project_of(item("c", kind="email_draft", app="Gmail")), "Email")
         self.assertEqual(notes.project_of(item("d", kind="chat", app="WhatsApp")), "Chats")
@@ -60,18 +60,18 @@ class NoteModelTests(unittest.TestCase):
 
     def test_project_view_groups_open_notes_and_hides_done(self):
         items = {"a": item("a", kind="code_file", app="VS Code", title="tracker.py",
-                           state={"file": "tracker.py", "project": "LMemM"}, note_texts=["split tracker"]),
+                           state={"file": "tracker.py", "project": "Trace"}, note_texts=["split tracker"]),
                  "b": item("b", kind="code_file", app="VS Code", title="store.py",
-                           state={"file": "store.py", "project": "LMemM"}, note_texts=["atomic writes"]),
+                           state={"file": "store.py", "project": "Trace"}, note_texts=["atomic writes"]),
                  "c": item("c", note_texts=["add pricing"]),
                  "d": item("d", title="No notes here")}
         notes.set_done(items, [notes.note_id(items["c"]["notes"][0])])
         view = notes.pending_view(items)
         self.assertEqual(view["open"], 2)
-        self.assertEqual([p["project"] for p in view["projects"]], ["LMemM"])
+        self.assertEqual([p["project"] for p in view["projects"]], ["Trace"])
         self.assertEqual({e["what"] for e in view["projects"][0]["items"]}, {"tracker.py", "store.py"})
         everything = notes.pending_view(items, include_done=True)
-        self.assertEqual({p["project"] for p in everything["projects"]}, {"LMemM", "Q3 plan"})
+        self.assertEqual({p["project"] for p in everything["projects"]}, {"Trace", "Q3 plan"})
         self.assertIn("done", everything["projects"][-1]["items"][0]["notes"][0])
 
     def test_resurfacing_respects_open_notes_and_cooldown(self):
@@ -93,16 +93,16 @@ class WidgetCardTests(unittest.TestCase):
     def setUp(self):
         self.items = {
             "here": item("here", kind="code_file", app="VS Code", title="tracker.py",
-                         state={"file": "tracker.py", "project": "LMemM"}, note_texts=["split capture", "add tests"]),
+                         state={"file": "tracker.py", "project": "Trace"}, note_texts=["split capture", "add tests"]),
             "there": item("there", kind="code_file", app="VS Code", title="store.py",
-                          state={"file": "store.py", "project": "LMemM"}, note_texts=["atomic writes"]),
+                          state={"file": "store.py", "project": "Trace"}, note_texts=["atomic writes"]),
             "elsewhere": item("elsewhere", note_texts=["unrelated doc note"]),
         }
         notes.set_done(self.items, [notes.note_id(self.items["here"]["notes"][1])], at="2026-10-06T11:00:00")
 
     def test_left_shows_only_open_edits_of_the_project_with_this_thing_first(self):
         card = notes.card(self.items, "here")
-        self.assertEqual(card["project"], "LMemM")
+        self.assertEqual(card["project"], "Trace")
         self.assertEqual([n["text"] for n in card["left"]], ["split capture", "atomic writes"])
         self.assertEqual([n["here"] for n in card["left"]], [True, False])
 
@@ -234,23 +234,23 @@ class NotesCliTests(unittest.TestCase):
         self.addCleanup(self.stack.close)
         self.paths = self.stack.enter_context(config.use_paths(self.root))
         items = {"a": item("a", kind="code_file", app="VS Code", title="tracker.py",
-                           state={"file": "tracker.py", "project": "LMemM"}, note_texts=["split tracker"]),
+                           state={"file": "tracker.py", "project": "Trace"}, note_texts=["split tracker"]),
                  "b": item("b", note_texts=["add pricing"])}
         memstore.save_memory(items)
         self.nid = notes.note_id(items["a"]["notes"][0])
 
     def run_cli(self, *args):
         output = io.StringIO()
-        with patch("sys.argv", ["lmemm.py", *args]), contextlib.redirect_stdout(output):
-            lmemm.main()
+        with patch("sys.argv", ["trace_cli.py", *args]), contextlib.redirect_stdout(output):
+            trace_cli.main()
         return output.getvalue()
 
     def test_project_view_and_filter(self):
         text = self.run_cli("notes")
         self.assertIn("2 pending edits", text)
-        self.assertIn("LMemM  (1 open)", text)
+        self.assertIn("Trace  (1 open)", text)
         self.assertIn(self.nid, text)
-        self.assertNotIn("pricing", self.run_cli("notes", "lmemm"))
+        self.assertNotIn("pricing", self.run_cli("notes", "trace"))
 
     def test_done_while_stopped_writes_memory_directly(self):
         self.assertIn("1 note(s) marked done", self.run_cli("notes", "done", self.nid))
@@ -265,7 +265,7 @@ class NotesCliTests(unittest.TestCase):
         evidence.checkpoint(items, [], [])
         evidence.close()
         other = notes.note_id(items["b"]["notes"][0])
-        with patch.object(lmemm, "datetime", wraps=datetime) as clock:
+        with patch.object(trace_cli, "datetime", wraps=datetime) as clock:
             clock.now.return_value = datetime(2026, 10, 7, 1, 0, 0)
             self.run_cli("notes", "done", self.nid)
             self.run_cli("notes", "done", other)

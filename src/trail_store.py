@@ -1,4 +1,4 @@
-"""LMemM - the event trail on disk: one JSON line per event, one file per day, 48 hours.
+"""Trace - the event trail on disk: one JSON line per event, one file per day, 48 hours.
 
 Appends are buffered (no write per event, so no stall on the capture path) and flushed every
 second or 50 events. Old events are deleted whole: a day file that ends before the cutoff is

@@ -1,4 +1,4 @@
-"""LMemM - the Settings window, as data and plain functions. No UI, all tested.
+"""Trace - the Settings window, as data and plain functions. No UI, all tested.
 
 Everything you answered in setup, and a few things setup never asked, in one place: You, Apps,
 Access, Privacy, General, Data. The window draws view() and forwards presses; apply() is the only
@@ -11,7 +11,7 @@ thing that changes a setting.
         app off the list therefore means every app, and the sentence says so.
     G3  Access is read from macOS every time it is drawn, never remembered (onboarding S3), and has
         one button per row, the same ones setup has. Red is only for a permission that is off.
-    G4  Privacy has two parts. What LMemM never reads is shown in words and cannot be turned off
+    G4  Privacy has two parts. What Trace never reads is shown in words and cannot be turned off
         (password managers, banks and sign-in pages, private windows, password fields). Apps you add
         to "Never remember" are skipped before anything is captured, read or remembered.
     G5  Screenshots are kept 1, 3, 7 or 30 days (retention.py); the words say what the choice

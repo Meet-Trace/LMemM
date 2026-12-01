@@ -1,4 +1,4 @@
-"""LMemM - deterministic visit features for activity inference (Step 2, PR 2B). Pure Python, offline, no model.
+"""Trace - deterministic visit features for activity inference (Step 2, PR 2B). Pure Python, offline, no model.
 
     Prepared (activity_input.Prepared)  ->  extract()  ->  FeatureSet   (one VisitFeatures per visit + corpus statistics)
 

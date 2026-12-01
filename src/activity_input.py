@@ -1,4 +1,4 @@
-"""LMemM - reading persisted Moments for an offline replay: dedupe, order, and refuse corrupted input.
+"""Trace - reading persisted Moments for an offline replay: dedupe, order, and refuse corrupted input.
 
 Step 2, PR 2A (docs/adr/0003-activity-inference-design.md). This is INPUT HANDLING for the later inference PRs, not
 inference: it reads moment records, drops identical duplicates, fails loudly on anything that would make the

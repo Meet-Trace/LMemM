@@ -1,4 +1,6 @@
-"""LMemM - every tunable, privacy rule and data path in one place."""
+"""Trace - every tunable, privacy rule and data path in one place."""
+
+from semantic_memory.brand_compat import env
 
 import contextlib
 import os
@@ -25,7 +27,7 @@ AMBIENT_FADE_SECONDS = 14.0          # the cross-fade when a period changes (10-
 AMBIENT_MOVE_SECONDS = (45.0, 90.0)  # one slow drift of a light field, there and back
 AMBIENT_PULSE_SECONDS = (30.0, 60.0) # one slow swell of a light's intensity
 AMBIENT_GRAIN = 0.012                # extra static grain over the artwork (0 = none); the artwork's own grain is kept
-if os.environ.get("LMEMM_AMBIENT_FAST"):                 # a test aid: LMEMM_AMBIENT_FAST=1 makes the light move in seconds, not minutes
+if env("TRACE_AMBIENT_FAST"):                 # a test aid: TRACE_AMBIENT_FAST=1 makes the light move in seconds, not minutes
     AMBIENT_MOVE_SECONDS, AMBIENT_PULSE_SECONDS, AMBIENT_FADE_SECONDS = (8.0, 14.0), (6.0, 10.0), 4.0
 AMBIENT_MOTION = True                # False: the artwork stays still (Reduce Motion in System Settings does this too)
 FIND_PROJECTS = True    # notice projects in what you did and suggest them (project_finder.py); never files anything
@@ -69,7 +71,7 @@ SCREENSHOT_DAYS = 7         # a thing's thumbnail is deleted this long after it 
                             # ...unless the thing is pinned or has an open note
 SAVE_EVERY = 5              # seconds: write memory files at most this often while running
 RETENTION_SWEEP = 3600      # seconds between screenshot-expiry sweeps
-RSS_WARN_MB = 800           # warn in the terminal when LMemM itself uses more memory than this
+RSS_WARN_MB = 800           # warn in the terminal when Trace itself uses more memory than this
 CPU_WARN_PCT = 60           # ...or more than this share of one core over the last 30 s
 
 # ---------------------------------------------------------------- event trail (trail_*.py)
@@ -187,12 +189,14 @@ class Paths:
         return os.path.splitext(self.pidfile)[0] + ".status.json"
 
 
-PATHS = Paths(data_dir=os.path.join(ROOT, "data"), pidfile=os.path.join(ROOT, ".lmemm.pid"))
+from semantic_memory.brand_compat import pid_path
+PATHS = Paths(data_dir=os.path.join(ROOT, "data"), pidfile=pid_path(ROOT))
 import sys
 _resource_dir=os.environ.get('RESOURCEPATH',os.path.join(os.path.dirname(sys.executable),'..','Resources'))
 if getattr(sys,'frozen',False) and os.path.isfile(os.path.join(_resource_dir,'standalone.json')):
-    _installed_data=os.path.expanduser('~/Library/Application Support/LMemM/data')
-    PATHS=Paths(data_dir=_installed_data,pidfile=os.path.join(_installed_data,'.lmemm.pid'))
+    from semantic_memory.brand_compat import installed_data_dir,pid_path
+    _installed_data=installed_data_dir()
+    PATHS=Paths(data_dir=_installed_data,pidfile=pid_path(_installed_data))
 
 
 @contextlib.contextmanager
@@ -201,7 +205,7 @@ def use_paths(data_dir, pidfile=None):
     global PATHS
     old = PATHS
     PATHS = replace(old, data_dir=str(data_dir),
-                    pidfile=str(pidfile) if pidfile else os.path.join(str(data_dir), ".lmemm.pid"))
+                    pidfile=str(pidfile) if pidfile else os.path.join(str(data_dir), ".trace.pid"))
     try:
         yield PATHS
     finally:

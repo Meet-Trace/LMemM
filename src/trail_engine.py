@@ -1,4 +1,4 @@
-"""LMemM - the event trail's brain: decides when to look, what the user is on, what changed.
+"""Trace - the event trail's brain: decides when to look, what the user is on, what changed.
 
 Pure Python. macOS is injected (`front`, `reader`, `vision`), so every rule here runs under
 test on any OS. trail_mac.py plugs the real thing in.

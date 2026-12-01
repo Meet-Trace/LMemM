@@ -1,8 +1,8 @@
-"""LMemM - first-run setup, as rules. Plain functions and one small state machine, no UI.
+"""Trace - first-run setup, as rules. Plain functions and one small state machine, no UI.
 
 Five screens, in this order, one idea each:
 
-    welcome   what LMemM is, in one line
+    welcome   what Trace is, in one line
     you       your first name (required) and what you mostly work on (optional)
     access    Voice notes, Accessibility, Screen Recording: live status, one step each
     try       press ⌃⌥N and see the note card (a rehearsal: nothing is stored)
@@ -15,7 +15,7 @@ The ground rules (each one is tested in tests/test_onboarding.py):
     S2  Only a name is required, and the name, roles and apps can only change on their own screen. Roles, apps and every permission can be skipped and fixed later.
     S3  A permission's state is read from macOS, never remembered: granted, off, denied (voice
         only: macOS refused and will not ask again) or restart (Screen Recording was turned on
-        but this process cannot see it until LMemM restarts). The row follows the state at once.
+        but this process cannot see it until Trace restarts). The row follows the state at once.
     S4  Screen Recording is last on its screen: the restart it may need comes after the others
         are done. A restart resumes on the screen you were on, with your answers.
     S5  "Only some apps" is a list of bundle ids (apps.py). An empty list means every app.
@@ -117,7 +117,7 @@ ROW_TEXT = {
     "ax": ("Accessibility", "Recommended", "Lets VS Code share what you view with project Memory, and keeps the pill fast."),
     "screen": ("Screen Recording", "Needed", "Knows which window you’re in."),
 }
-BUTTON = {"allow": "Allow", "settings": "Open System Settings", "restart": "Restart LMemM"}
+BUTTON = {"allow": "Allow", "settings": "Open System Settings", "restart": "Restart Trace"}
 
 
 def row_line(perm, state, watch_apps=()):
@@ -217,7 +217,7 @@ class Setup:
         facts() -> dict           what macOS reports now (cheap; never prompts)
         ask_voice()               have macOS ask for Microphone and Speech Recognition
         open_settings(perm)       open that permission's pane in System Settings
-        relaunch()                start LMemM again (it resumes where this left off)
+        relaunch()                start Trace again (it resumes where this left off)
         language() / time_zone()
         save_user(record)         write the "user" block of memory.json
 
@@ -319,17 +319,17 @@ class Setup:
         if self.completed or (self.step != "access" and action != "restart"):
             return False
         if action == "refresh":
-            return self._attempt(self.system.request_refresh, "Couldn’t check permissions. Restart LMemM and try again.")
+            return self._attempt(self.system.request_refresh, "Couldn’t check permissions. Restart Trace and try again.")
         if action == "retry_restart":
             if self.step != "access" or self.perm("screen") == GRANTED:
                 return False
             self._commit()
-            return self._attempt(self.system.relaunch, "Couldn’t restart LMemM. Quit it and open it again.")
+            return self._attempt(self.system.relaunch, "Couldn’t restart Trace. Quit it and open it again.")
         if action == "restart":
             if self.step not in ("access", "try", "done") or self.perm("screen") != RESTART:
                 return False
             self._commit()                                   # the resume point is on disk first
-            return self._attempt(self.system.relaunch, "Couldn’t restart LMemM. Quit it and open it again.")
+            return self._attempt(self.system.relaunch, "Couldn’t restart Trace. Quit it and open it again.")
         if perm not in PERMS or row_action(perm, self.perm(perm)) != action:
             return False
         if action == "allow":
@@ -377,7 +377,7 @@ class Setup:
              "trust": None, "notes": [], "primary": None, "secondary": None, "error": self.error}
         if step == "welcome":
             v.update(title="A second memory for what you’re working on.",
-                     sub="LMemM remembers where you were and what you meant to do next, then reminds you when you come back.",
+                     sub="Trace remembers where you were and what you meant to do next, then reminds you when you come back.",
                      trust=WELCOME_TRUST, primary=self._btn("Get started", "next"))
         elif step == "you":
             ok = valid_name(state["name"])
@@ -387,7 +387,7 @@ class Setup:
                      roles=[{"name": r, "on": r in state["roles"]} for r in ROLES],
                      primary=self._btn("Continue", "next", enabled=ok))
         elif step == "access":
-            v.update(title="Let LMemM see and hear.", trust=TRUST, rows=self._rows(),
+            v.update(title="Let Trace see and hear.", trust=TRUST, rows=self._rows(),
                      can_limit_apps=True, watch_apps=list(state["watch_apps"]),
                      checking=bool(self.facts.get("checking")),
                      can_retry_restart=self.perm("screen") != GRANTED,
@@ -409,14 +409,14 @@ class Setup:
             screen = self.perm("screen")
             name = sanitize_name(state["name"]) or "there"
             v.update(title=f"You’re set, {name}.",
-                     sub="LMemM now lives at the bottom of your screen as a small pill. Press ⌃⌥N anywhere to leave a note.")
+                     sub="Trace now lives at the bottom of your screen as a small pill. Press ⌃⌥N anywhere to leave a note.")
             if state["watch_apps"]:
-                v["notes"].append({"tone": "info", "text": f"LMemM watches only {', '.join(a['name'] for a in state['watch_apps'])}. Everywhere else it is off."})
+                v["notes"].append({"tone": "info", "text": f"Trace watches only {', '.join(a['name'] for a in state['watch_apps'])}. Everywhere else it is off."})
             if self.perm("ax") != GRANTED:
                 v["notes"].append({"tone": "info", "text": "Accessibility is off, so the pill may follow you a little slower, and VS Code cannot share what you view with project Memory."})
             if screen == RESTART:
                 v["notes"].append({"tone": "warn", "text": "Screen Recording is waiting for a restart. The pill will show a red mark until then."})
-                v["primary"] = self._btn("Restart LMemM", "restart")
+                v["primary"] = self._btn("Restart Trace", "restart")
                 v["secondary"] = {"label": "Not now", "action": "finish"}
             else:
                 if screen != GRANTED:

@@ -1,10 +1,10 @@
 # First-run setup
 
-**Date:** 9 October 2026 · **Branch:** `feat/first-run-onboarding` · Mock-up: "LMemM First Run" artifact
+**Date:** 9 October 2026 · **Branch:** `feat/first-run-onboarding` · Mock-up: "Trace First Run" artifact
 
 ## Problem
 
-A new customer opens LMemM and nothing tells them what it is, who it is for, or which macOS
+A new customer opens Trace and nothing tells them what it is, who it is for, or which macOS
 permissions it needs. Today the tracker exits with a terminal message if Screen Recording is off.
 This is the customer's first impression: few screens, one idea each, no way to get stuck, and every
 failure has a calm recovery.
@@ -13,11 +13,11 @@ failure has a calm recovery.
 
 | # | Screen | One idea | Main button |
 |---|---|---|---|
-| 1 | welcome | what LMemM is, in one line; everything stays on this Mac | Get started |
+| 1 | welcome | what Trace is, in one line; everything stays on this Mac | Get started |
 | 2 | you | first name (required, starts empty), what you mostly work on (optional) | Continue (needs a name) |
 | 3 | access | Voice notes, Accessibility (optional), Screen Recording (needed, last) | Continue (always works) |
 | 4 | try | press ⌃⌥N, see the note card (a rehearsal; nothing stored) | Show me / Skip for now |
-| 5 | done | the pill appears | Done (or Restart LMemM / Not now) |
+| 5 | done | the pill appears | Done (or Restart Trace / Not now) |
 
 ## Rules (all in `src/onboarding.py`, tested in `tests/test_onboarding.py`)
 
@@ -52,7 +52,7 @@ every save; `store.save_user` never overwrites a damaged memory file.
 | Permission | Used by | In setup |
 |---|---|---|
 | Screen Recording | `macos.screen_recording_allowed` (tracker) | needed; restart after turning on |
-| Microphone + Speech Recognition | the "LMemM Listen" helper | one row, two prompts; typing works without |
+| Microphone + Speech Recognition | the "Trace Listen" helper | one row, two prompts; typing works without |
 | Accessibility | `ax.read` returns nothing unless trusted | optional; no restart |
 | Automation | browser tab address (AppleScript) | not in setup; macOS asks per browser |
 | Input Monitoring | opt-in input timeline only | not needed |
@@ -62,7 +62,7 @@ The hotkey is Carbon `RegisterEventHotKey` and needs no permission.
 ## Mac-side pieces (cannot run in CI; checked by hand on a Mac)
 
 - `permissions.py`: preflight calls, a fresh-process check for the restart case, System Settings
-  deep links. Opening the Screen Recording or Accessibility pane first asks once, so LMemM appears in
+  deep links. Opening the Screen Recording or Accessibility pane first asks once, so Trace appears in
   the list to switch on.
 - `native/listen/listen.m`: `--status` (never asks) and `--authorize` (asks Speech, then Microphone).
 - `onboarding_ui.py`: the window, the app picker (icons from macOS), the rehearsal card.
@@ -79,7 +79,7 @@ The hotkey is Carbon `RegisterEventHotKey` and needs no permission.
 
 - Real app icons and the pill appearing on the "done" screen are not in the window (the pill starts
   after Done).
-- A packaged, signed .app. Permissions still attach to the terminal that launched LMemM.
+- A packaged, signed .app. Permissions still attach to the terminal that launched Trace.
 - A menu-bar "Check access" entry (setup can be reopened with `setup --again`).
 
 ## Look and type (rev. 2)
@@ -89,4 +89,4 @@ The hotkey is Carbon `RegisterEventHotKey` and needs no permission.
 - The name field starts empty (placeholder "First name"); Continue stays off until there is a name.
 - All text is drawn by `setup_kit` (centred on both axes in buttons); headings and notes are centred.
 - Role chips carry an SF Symbol each; the "That's a note." confirmation sits in a soft green box.
-- `lmemm.py setup` ends by starting LMemM, so the pill is on screen after Done.
+- `trace_cli.py setup` ends by starting Trace, so the pill is on screen after Done.

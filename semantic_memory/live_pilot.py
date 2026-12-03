@@ -96,10 +96,10 @@ class Pilot:
      except (OSError,ValueError):continue
      if path.stem!=m.get('client'):continue
      after=self.focus_provider()
-     if focus!=after or m.get('kind')=='connect' and (not after or 'LMemM '+m.get('client','') not in after.title):continue
+     if focus!=after or m.get('kind')=='connect' and (not after or 'Trace '+m.get('client','') not in after.title):continue
      envelope=self.bridge.accept(m,focus)
      verified=self.focus_provider()
-     if m.get('kind')=='connect' and (focus!=verified or not verified or 'LMemM '+m['client'] not in verified.title):
+     if m.get('kind')=='connect' and (focus!=verified or not verified or 'Trace '+m['client'] not in verified.title):
       self.bridge.clients.pop(m['client'],None)
       (self.bridge.directory/'acks'/(m['client']+'.json')).unlink(missing_ok=True)
       continue

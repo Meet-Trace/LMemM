@@ -91,7 +91,7 @@ GENERIC_LABEL_WORDS = {"pricing", "trip", "health", "wedding", "project"}
 
 def scrub(items):
     """Name-blind copy of a day: the names that identify each project (the client, product, person or
-    place in its label: Northwind, Kestrel, LMemM, 180DC, Goa, Riya) are cut from every title, detail and
+    place in its label: Northwind, Kestrel, Trace, 180DC, Goa, Riya) are cut from every title, detail and
     text line. Topic words, numbers and people stay. This asks whether a method can see that a TAM sheet,
     a diabetes-care PDF and interview notes are one engagement when no line says "Kestrel", as on real
     days where names are missing or garbled by OCR."""

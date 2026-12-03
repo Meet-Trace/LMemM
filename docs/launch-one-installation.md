@@ -12,14 +12,14 @@ at build time. The app bundles Python and its dependencies; recipients do not
 need the repository or a Python environment. An alias build (`./build_app.sh`)
 still depends on its checkout and must not be sent as the standalone release.
 
-Copy `dist/LMemM.app` to Applications and open it. Grant the requested macOS
-permissions to LMemM. Native notes, pasted excerpts and keyword recall do not
+Copy `dist/Trace.app` to Applications and open it. Grant the requested macOS
+permissions to Trace. Native notes, pasted excerpts and keyword recall do not
 require Codex or a local embedding model. Meaning search is optional: install
 Ollama, then use Memory Settings → Install meaning search. The selected MiniLM
-weights download explicitly into LMemM's own data directory. Hosted AI access is
+weights download explicitly into Trace's own data directory. Hosted AI access is
 an independent optional disclosure and sign-in.
 
-Installed data: `~/Library/Application Support/LMemM/data`. Alias/developer data
+Installed data: `~/Library/Application Support/Trace/data`. Alias/developer data
 remain in the checkout's `data/`. No old data is silently imported or overwritten.
 
 ## Browser
@@ -28,10 +28,10 @@ remain in the checkout's `data/`. No old data is silently imported or overwritte
 2. Memory → Settings → Connect Chrome. This installs the native host for the
    current OS account and pairs an ingestion-only credential.
 3. Press Show extension folder. At `chrome://extensions`, enable Developer mode,
-   click Load unpacked and choose that folder. Pin the LMemM extension.
-4. On a normal web page, click LMemM, choose your project once and save.
+   click Load unpacked and choose that folder. Pin the Trace extension.
+4. On a normal web page, click Trace, choose your project once and save.
 5. Later highlight text and use Control+Shift+S or right-click → Save selection
-   to LMemM. Clicking the icon saves the selection or visible page text.
+   to Trace. Clicking the icon saves the selection or visible page text.
 6. Check Saved to [project]. Undo removes that save; Change project moves it.
    Right-click the extension → Undo/change project also opens the controls.
 
@@ -57,7 +57,7 @@ fresh installed app, run its bundled importer, replacing OLD_DATA with the old
 checkout's data directory:
 
 ```sh
-"/Applications/LMemM.app/Contents/MacOS/LMemM" --lmemm-worker import-data OLD_DATA "$HOME/Library/Application Support/LMemM/data"
+"/Applications/Trace.app/Contents/MacOS/Trace" --trace-worker import-data OLD_DATA "$HOME/Library/Application Support/Trace/data"
 ```
 
 If the destination already exists, keep it and choose a separate fresh destination
@@ -73,6 +73,6 @@ no longer need recovery. Do not restore a backup while a service is running.
 
 The build verifies its signature and bundled diagnostics. Default signing is
 ad hoc for local testing. A distributable release requires an available Developer
-ID identity (`LMEMM_SIGN_IDENTITY`), appropriate hardened-runtime entitlements,
+ID identity (`TRACE_SIGN_IDENTITY`), appropriate hardened-runtime entitlements,
 notarization and stapling, then Gatekeeper verification on another Mac. A local
 ad hoc signature does not establish those release properties.

@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """
-LMemM - the orchestrator. Decides when to take a screenshot, hands it to the
+Trace - the orchestrator. Decides when to take a screenshot, hands it to the
 resolver thread, and turns resolved screens into memory and a timeline.
 
     watch    app switch (macOS notification), window / tab title change, new front
              window, lock / unlock, sleep / wake, display sleep      (macos.py)
     trigger  wait SETTLE s for the screen to settle (debounce)       -> capture
     timer    same window, nothing triggered, every EVERY s           -> capture
-    pause    idle > IDLE s, locked, asleep, `lmemm.py pause`, skip-listed app/site
+    pause    idle > IDLE s, locked, asleep, `trace_cli.py pause`, skip-listed app/site
     capture  screenshot of the display the window is on              -> queue
     resolve  (own thread) OCR -> what you're doing -> which thing    (resolver,
              understand, identity) -> activity since its last frame (activity)
              -> memory entry + timeline (store); notes attach (notes)
 
-Run it through lmemm.py:   python3 lmemm.py          (Ctrl-C to stop)
+Run it through trace_cli.py:   python3 trace_cli.py          (Ctrl-C to stop)
 """
+
+from semantic_memory.brand_compat import env
 
 import hashlib
 import json
@@ -123,7 +125,7 @@ class Tracker:
         self.cur_place = None                # (app, window) of the newest timeline event
         self.pill_place = None               # (app, window) the pill last refreshed for
         self.paused = None                   # automatic pause reason (idle, locked, ...)
-        self.manual_paused = False           # `lmemm.py pause`, or the pill's Pause
+        self.manual_paused = False           # `trace_cli.py pause`, or the pill's Pause
         self.pause_until = None              # epoch seconds when a timed pause ends (None: until you resume)
         self.last_sig = None
         self.last_capture = 0.0
@@ -160,7 +162,7 @@ class Tracker:
         self.menu_refreshed = 0.0
         self.menu_reported = False
         self.started_at = time.time()
-        self.quit_requested = False          # "Quit LMemM" in the menu: ends the main loop
+        self.quit_requested = False          # "Quit Trace" in the menu: ends the main loop
         self.after_exit = None               # what to do once stopped: "restart", "setup" or "delete" (hand_over)
         self.screen_restart, self.restart_checked = False, 0.0   # screen access is on for a new run, not this one
         self.suggestion = None               # a group offered as one project: {name, ids, reason}
@@ -220,7 +222,7 @@ class Tracker:
         self.publish_status()
 
     def process_control(self):
-        """Apply a command written by `lmemm.py pause|resume|...` for this process."""
+        """Apply a command written by `trace_cli.py pause|resume|...` for this process."""
         if not self.control_file.exists():
             return
         try:
@@ -293,7 +295,7 @@ class Tracker:
         sustained = high_cpu and self.resources.get("_high_cpu", False)
         self.resources["_high_cpu"] = high_cpu
         if now - self.started > 60 and (rss > config.RSS_WARN_MB or sustained):
-            line(now_hms(), "", f"⚠ LMemM is using {round(rss)} MB and {round(recent)}% of a core")
+            line(now_hms(), "", f"⚠ Trace is using {round(rss)} MB and {round(recent)}% of a core")
         self.publish_status()
 
     def cost_report(self):
@@ -810,7 +812,7 @@ class Tracker:
 
     def window_view(self, status):
         """The window's banner needs the memory's state too: setup not finished shows as such. (A
-        damaged memory file stops LMemM before it gets here, so the window never sees that one.)"""
+        damaged memory file stops Trace before it gets here, so the window never sees that one.)"""
         memory = window_model.MEMORY_OK if store.load_user() else window_model.MEMORY_FIRST_RUN
         return window_model.view(status, memory, self.watch_apps)
 
@@ -1228,7 +1230,7 @@ class Tracker:
 
     def summary_pass(self, batch=None, now=False):
         """Write the short AI summary for a few things that have none (screen_summary.py). Runs on its own
-        thread while you are idle (`now`: whatever you are doing, for `lmemm.py summarize`); the model works
+        thread while you are idle (`now`: whatever you are doing, for `trace_cli.py summarize`); the model works
         on a copy and the lock is held only to copy and to store."""
         import copy
         import screen_summary
@@ -1288,7 +1290,7 @@ class Tracker:
 
     def offer_project(self, name, ids, reason=""):
         """Offer a group of things as one project. The model will call this; until it
-        exists, `lmemm.py suggest [NAME] [ID…]` does. With no ids, the four latest things."""
+        exists, `trace_cli.py suggest [NAME] [ID…]` does. With no ids, the four latest things."""
         with self.lock:
             if not ids:
                 ids = [i["id"] for i in sorted(self.items.values(), key=lambda i: i["last_seen"], reverse=True)[:4]]
@@ -1301,7 +1303,7 @@ class Tracker:
         line(now_hms(), "", f"suggesting project {entry['name']} ({len(entry['ids'])} things)")
 
     def offer_items(self, project, ids, reason=""):
-        """Offer things for an existing project (`lmemm.py suggest-for PROJECT [ID…]`). With no ids, the
+        """Offer things for an existing project (`trace_cli.py suggest-for PROJECT [ID…]`). With no ids, the
         three latest things that are not in it. `project` is a name or a path, as the CLI takes it."""
         import projects
         try:
@@ -1594,7 +1596,7 @@ class Tracker:
         what = item.get("title") or item["doing"]
         count = f"{len(due)} pending edit{'s' * (len(due) != 1)}"
         line(hms(meta["ts"]), "", f"  📝 {count}: " + " · ".join(n["text"][:60] for n in due[:3]))
-        macos.notify(f"LMemM · {count}", f"{what[:60]} — " + " · ".join(n["text"] for n in due[:3]))
+        macos.notify(f"Trace · {count}", f"{what[:60]} — " + " · ".join(n["text"] for n in due[:3]))
 
     def update_item(self, item, item_id, ref, st, meta, content, pinned):
         """Create the entry, or update it in place (one screenshot per thing: the latest
@@ -1707,8 +1709,8 @@ class Tracker:
                      "quit and reopen the terminal, then run again.")
         if not allowed:                          # you finished setup without it: keep running, the pill says so
             self.screen_ok, self.screen_checked = False, time.time()
-            say("Screen Recording is off, so LMemM can't see your screen yet. The pill shows a red mark;\n"
-                "turn it on in System Settings -> Privacy & Security -> Screen Recording, then restart LMemM.")
+            say("Screen Recording is off, so Trace can't see your screen yet. The pill shows a red mark;\n"
+                "turn it on in System Settings -> Privacy & Security -> Screen Recording, then restart Trace.")
         os.makedirs(p.memory_dir, exist_ok=True)
         with open(p.pidfile, "w") as fh:
             fh.write(str(os.getpid()))
@@ -1770,10 +1772,10 @@ class Tracker:
         self.click_monitor = NSEvent.addGlobalMonitorForEventsMatchingMask_handler_(1 << 1, self.on_click)
 
         macos.quiet_system_logs()
-        say(f"LMemM is watching  ·  captures on app/tab switches, else every {self.every}s"
+        say(f"Trace is watching  ·  captures on app/tab switches, else every {self.every}s"
             f"  ·  pauses after {config.IDLE}s idle")
         say((f"{dictation.HOTKEY_LABEL} dictate a note" if hotkey_ok
-             else f"(couldn't register {dictation.HOTKEY_LABEL}: use  python3 lmemm.py note)")
+             else f"(couldn't register {dictation.HOTKEY_LABEL}: use  python3 trace_cli.py note)")
             + "  ·  Ctrl-C stop\n")
         self.last_sig = macos.front()
         if self.last_sig:
@@ -1791,7 +1793,7 @@ class Tracker:
         self.hand_over()
 
     def hand_over(self):
-        """Restart, reopen setup, or delete everything, once LMemM has saved and stopped. A restart
+        """Restart, reopen setup, or delete everything, once Trace has saved and stopped. A restart
         uses a fresh process: replacing a launched AppKit process in place can leave
         its status item unregistered with macOS even though floating panels work."""
         if not self.after_exit:
@@ -1801,7 +1803,7 @@ class Tracker:
             import forget
             try:
                 result = forget.delete_all(config.paths().data_dir, None)
-                say(f"deleted {result['files']} file(s). LMemM will ask you to set up again.")
+                say(f"deleted {result['files']} file(s). Trace will ask you to set up again.")
             except ValueError as error:
                 say(str(error))
             argv = launch_argv(["start"])
@@ -1916,7 +1918,7 @@ def send_control(action, **fields):
 def signal_running(sig):
     pid = running_pid()
     if pid is None:
-        sys.exit("LMemM isn't running.")
+        sys.exit("Trace isn't running.")
     os.kill(pid, sig)
 
 

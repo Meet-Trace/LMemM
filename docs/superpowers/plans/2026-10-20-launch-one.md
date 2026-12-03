@@ -150,7 +150,7 @@ pairing; connector can never read arbitrary retained text or owner credentials.
 
 ### Task 5: One-action browser saves
 
-**Files:** add `extensions/lmemm-browser/{manifest.json,background.js,capture.js,
+**Files:** add `extensions/trace-browser/{manifest.json,background.js,capture.js,
 popup.html,popup.js,bridge.js,bridge.test.js,capture.test.js,README.md}`;
 add native install helper `scripts/install_browser_host.py`.
 
@@ -161,7 +161,7 @@ Extension stores destination ID/display name only, never a hidden page-text queu
 - [ ] Write Node tests for first-use chooser, selection shortcut/right-click,
   page fallback, stale project, visible-text extraction, Unicode bounds, ignored
   form/password fields, private/unsupported pages and retry without double save.
-- [ ] Run `node --test extensions/lmemm-browser/*.test.js`; confirm missing behavior.
+- [ ] Run `node --test extensions/trace-browser/*.test.js`; confirm missing behavior.
 - [ ] Implement Manifest V3 activeTab/scripting/nativeMessaging/contextMenus/storage
   with no persistent host permissions. Use documented browser shortcut setup;
   validate capture support before execution and do not inject into private tabs.

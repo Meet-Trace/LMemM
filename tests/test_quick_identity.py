@@ -70,7 +70,7 @@ class NotesOnThePageTests(unittest.TestCase):
     URL = "https://github.com/adityakhuntia/LMemM"
 
     def page(self):
-        return identity.quick_state(meta(url=self.URL, site="github.com", tab_title="LMemM"))
+        return identity.quick_state(meta(url=self.URL, site="github.com", tab_title="Trace"))
 
     def test_a_newer_copy_of_the_page_without_notes_does_not_hide_the_noted_one(self):
         st = self.page()
@@ -81,7 +81,7 @@ class NotesOnThePageTests(unittest.TestCase):
     def test_a_focused_text_field_does_not_hide_the_page_notes(self):
         st = self.page()
         items = {"p": noted("p", st, "2026-11-08T08:00:00")}
-        sig = {"doc": self.URL, "label": "Search or jump to…", "title": "LMemM - Google Chrome"}
+        sig = {"doc": self.URL, "label": "Search or jump to…", "title": "Trace - Google Chrome"}
         found, decided = identity.ax_item(items, "Google Chrome", sig, "Google Chrome|%s|%s" % (sig["doc"], sig["label"]), True)
         self.assertEqual((found, decided), ("p", True))
 
@@ -89,7 +89,7 @@ class NotesOnThePageTests(unittest.TestCase):
         st = self.page()
         items = {"p": noted("p", st, "2026-11-08T08:00:00")}
         identity.learn_place(items["p"], "Google Chrome|%s|Search" % self.URL)
-        sig = {"doc": self.URL, "label": "Search", "title": "LMemM"}
+        sig = {"doc": self.URL, "label": "Search", "title": "Trace"}
         found, _ = identity.ax_item(items, "Google Chrome", sig, "Google Chrome|%s|%s" % (sig["doc"], sig["label"]), True)
         self.assertEqual(found, "p")
 

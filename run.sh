@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LMemM in the background. Same pipeline as `python3 lmemm.py`, detached.
+# Trace in the background. Same pipeline as `python3 trace_cli.py`, detached.
 #
 #   ./run.sh start [N]  capture on app/tab change (+ every N s on the same window, default 5)
 #   ./run.sh stop       stop, after resolving whatever is still queued
@@ -16,8 +16,8 @@
 set -u
 cd "$(dirname "$0")"
 
-PIDFILE=".lmemm.pid"
-LOGFILE="lmemm.log"
+PIDFILE=".trace.pid"
+LOGFILE="trace_cli.log"
 # the project venv if there is one (see README), else whatever python3 is on PATH
 if [ -x .venv/bin/python ]; then PY="${PY:-.venv/bin/python}"; else PY="${PY:-python3}"; fi
 
@@ -34,9 +34,9 @@ case "${1:-status}" in
     fi
     # first run: finish setup in this terminal (so the permissions go to it), then detach
     if ! grep -q '"completed": true' data/onboarding.json 2>/dev/null; then
-      "$PY" lmemm.py setup --no-start || exit 1
+      "$PY" trace_cli.py setup --no-start || exit 1
     fi
-    nohup "$PY" lmemm.py --every "${2:-5}" >> "$LOGFILE" 2>&1 &
+    nohup "$PY" trace_cli.py --every "${2:-5}" >> "$LOGFILE" 2>&1 &
     echo $! > "$PIDFILE"
     sleep 8
     if running; then
@@ -89,11 +89,11 @@ case "${1:-status}" in
     ;;
 
   pin)
-    "$PY" lmemm.py pin
+    "$PY" trace_cli.py pin
     ;;
 
   memory)
-    "$PY" lmemm.py memory "${2:-20}"
+    "$PY" trace_cli.py memory "${2:-20}"
     ;;
 
   *)

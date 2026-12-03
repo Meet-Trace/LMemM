@@ -12,7 +12,7 @@ recover recorded decisions, unfinished actions and historical supporting evidenc
 Use the same experience for coding and research/operations projects.
 
 The next uncertainty is repeated usefulness, not whether we can add more vectors
-or graph relationships. LMemM must reduce context reconstruction work compared
+or graph relationships. Trace must reduce context reconstruction work compared
 with manually pasting material into a generic AI chat.
 
 ## First coordination step

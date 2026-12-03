@@ -3,7 +3,7 @@
 Branch begins at `8ae1d6e`. No hybrid product code exists at baseline.
 
 - Self-accessibility: four regressions pass using the existing guard from `11f5f3e`.
-- Process inventory: no LMemM tracker/service running. Therefore no running-tracker
+- Process inventory: no Trace tracker/service running. Therefore no running-tracker
   CPU/RSS measurement is claimed.
 - Synthetic corpus: 42 labelled queries across two canonical roots and two sessions;
   21 held-out queries, including 10 paraphrases and one no-evidence question. Corpus

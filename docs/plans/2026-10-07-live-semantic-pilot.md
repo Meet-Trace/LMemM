@@ -41,12 +41,12 @@
 
 ### Task 2: VS Code source publisher
 
-**Files:** `extensions/lmemm-source/package.json`, `extension.js`, `bridge.js`, `bridge.test.js`.
+**Files:** `extensions/trace-source/package.json`, `extension.js`, `bridge.js`, `bridge.test.js`.
 **Interfaces:** explicit connect/pause/stop/note commands, grant file and per-client event/ack files from Task1. Pure `visibleSnapshot(editor,roots)` reads approved visible ranges only.
 - [x] Write Node tests for bounded UTF8 excerpts, focused/trusted/local/source checks, background editor not accessed, root containment and exclusions. Observe RED.
 - [x] Implement CommonJS extension using VSCode API and Node built-ins only; atomic0600 event writes,2second polling, private grant checks and native ack binding before text publication.
 - [x] Emit changed-document/view content only; unchanged heartbeat has no source text. Focus loss/pause/stop clears queued text. Intentional note command validates current source before/after user input.
-- [x] Run `node --test extensions/lmemm-source/bridge.test.js`; commit source publisher.
+- [x] Run `node --test extensions/trace-source/bridge.test.js`; commit source publisher.
 
 ### Task 3: Pilot lifecycle, budgets and recall
 

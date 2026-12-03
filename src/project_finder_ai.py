@@ -1,4 +1,4 @@
-"""LMemM - the project finder's AI method: local models read what you did and decide what belongs together.
+"""Trace - the project finder's AI method: local models read what you did and decide what belongs together.
 
 project_finder.py calls `find` while you are idle (config.FINDER_METHOD = "ai"). It runs the AI-first
 pipeline (project_reasoner_ai.py) over your unfiled things of the last days and plans the same offers the
@@ -32,7 +32,7 @@ How it stays light and careful on an 8 GB Mac
       are, without the narrator's sentences, and that mean answer must also be yes (config.FINDER_CONFIRM).
       Two views that depend on different text must agree before anything joins a project. This is what stops a
       project description that went wrong from pulling in another project's task: on the Mac a second run
-      wrote "Northwind and LMemM" into the Northwind description and merged four LMemM windows into it.
+      wrote "Northwind and Trace" into the Northwind description and merged four Trace windows into it.
     - Project names are written after grouping, only to show you; a name never joins or splits groups.
 """
 
@@ -55,7 +55,7 @@ URL = config.FINDER_URL
 
 _lock = threading.Lock()
 _retriever = None           # embedding vectors are kept in memory between looks
-_last_log = []              # the last look's steps, for explain() (lmemm.py look-for-projects --explain)
+_last_log = []              # the last look's steps, for explain() (trace_cli.py look-for-projects --explain)
 
 
 def cache_path():
@@ -221,7 +221,7 @@ def find(reg, items, visits, now=None, days=finder.LOOKBACK_DAYS, url=URL):
 
 
 def explain(items, planned, log=None):
-    """Lines saying why each offer was made, for lmemm.py look-for-projects --explain: for the tasks behind it,
+    """Lines saying why each offer was made, for trace_cli.py look-for-projects --explain: for the tasks behind it,
     what the narrator wrote about each thing, how the judge scored the projects it was asked about, and the
     second opinion (without the narrator's sentences) on a join; then the groups dropped as idle looking around."""
     log = _last_log if log is None else log

@@ -61,9 +61,9 @@ class FinderTest(unittest.TestCase):
     def test_old_work_is_not_looked_at(self):
         self.assertEqual(self.propose(sg.empty(), now=NOW + timedelta(days=DAYS + 1)), [])
 
-    def test_lmemm_own_windows_are_left_out(self):
+    def test_trace_own_windows_are_left_out(self):
         first = next(iter(self.items))
-        self.items[first]["app"] = "LMemM"
+        self.items[first]["app"] = "Trace"
         things, timeline = sh.recent(self.items, self.visits, NOW, DAYS)
         self.assertNotIn(first, things)
         self.assertFalse(any(v["item"] == first for v in timeline))

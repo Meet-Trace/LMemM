@@ -1,4 +1,4 @@
-"""LMemM - your notes (⌃⌥N) on the things you work on.
+"""Trace - your notes (⌃⌥N) on the things you work on.
 
 A note is written for whatever was in front when you pressed the hotkey. The
 screenshot taken at that moment is resolved in the background, so a note may wait
@@ -6,7 +6,7 @@ screenshot taken at that moment is resolved in the background, so a note may wai
 onto the previous item.
 
 Every note is a pending edit until marked done; it resurfaces when you come back
-to the thing it's on, and `lmemm.py notes` shows all open ones by project.
+to the thing it's on, and `trace_cli.py notes` shows all open ones by project.
 """
 
 import hashlib

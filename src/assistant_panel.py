@@ -52,7 +52,7 @@ class _AssistantActions(NSObject):
 
 def source_title(source):
     return (source.get('title') or
-            (Path(source.get('locator') or '').name if not str(source.get('locator') or '').startswith('lmemm-') else '')
+            (Path(source.get('locator') or '').name if not str(source.get('locator') or '').startswith('trace-') else '')
             or 'Saved source')[:100]
 
 

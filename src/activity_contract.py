@@ -1,4 +1,4 @@
-"""LMemM - the shape of an activity replay's result, its parameters, and the checks every result must pass.
+"""Trace - the shape of an activity replay's result, its parameters, and the checks every result must pass.
 
 Step 2, PR 2A (docs/adr/0003-activity-inference-design.md). No inference lives here. This file fixes the CONTRACT that
 the later inference PRs implement and that the invariant harness (tests/activity_harness.py) checks, so the

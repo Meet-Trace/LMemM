@@ -1,4 +1,4 @@
-"""LMemM - how good is a grouping of moments into activities? Plain functions, no UI, no models.
+"""Trace - how good is a grouping of moments into activities? Plain functions, no UI, no models.
 
 Step 2, PR 1 (docs/adr/0002-moments-and-evaluation.md). This is the tooling that comes BEFORE any inference:
 you label real sessions, and every later system (and the baselines below) is scored against your labels.

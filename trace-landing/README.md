@@ -52,7 +52,7 @@ Vercel project: `trace-landing` in `divyaansh-seths-projects`. Deployment ID: `d
 
 ## Cloudflare Pages: hey-trace.app
 
-Use GitHub repository `adityakhuntia/LMemM`, root directory `trace-landing`, build command `python3 build.py`, and output directory `dist`. The build publishes runtime files and assets only; design exports, docs, source helpers and repository data are excluded. No Node package installation is required.
+Use GitHub repository `adityakhuntia/Trace`, root directory `trace-landing`, build command `python3 build.py`, and output directory `dist`. The build publishes runtime files and assets only; design exports, docs, source helpers and repository data are excluded. No Node package installation is required.
 
 The purchased domain is `hey-trace.app`. Attach it through Pages → Custom domains after the preview deployment passes. Add `www.hey-trace.app` separately if desired. Keep the existing Vercel deployment until Cloudflare is verified.
 

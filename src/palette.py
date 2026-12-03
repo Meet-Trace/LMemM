@@ -1,4 +1,4 @@
-"""LMemM - the few hard-coded colours, and the contrast they must keep. Plain numbers, no UI, so
+"""Trace - the few hard-coded colours, and the contrast they must keep. Plain numbers, no UI, so
 tests/test_palette.py can hold them to WCAG on any machine. The ui files take their colours from here.
 
     The pill is light in dark mode and dark in light mode, so a mark drawn on it has two colours.

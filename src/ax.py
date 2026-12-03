@@ -1,4 +1,4 @@
-"""LMemM - where you are, read from the app itself (macOS Accessibility), not from pixels.
+"""Trace - where you are, read from the app itself (macOS Accessibility), not from pixels.
 
 Every app tells the system what its focused control is called: WhatsApp's message box says
 "Type a message to <chat>", Slack's "Message #<channel>", a browser has the page's URL.

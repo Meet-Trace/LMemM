@@ -29,9 +29,9 @@ def focus_probe(excluded_pids=()):
         import ApplicationServices as AX
         from input_monitor import secure_input_enabled
         if not AX.AXIsProcessTrusted():
-            return None,'macOS has not allowed this part of LMemM to see windows. Add it under Accessibility.'
+            return None,'macOS has not allowed this part of Trace to see windows. Add it under Accessibility.'
         if secure_input_enabled() is not False:
-            return None,'Secure keyboard input is on (a password field or Terminal setting), so LMemM cannot read windows.'
+            return None,'Secure keyboard input is on (a password field or Terminal setting), so Trace cannot read windows.'
         app=AppKit.NSWorkspace.sharedWorkspace().frontmostApplication()
         if app.bundleIdentifier() != 'com.microsoft.VSCode':
             return None,'VS Code is not the front app.'
@@ -52,9 +52,9 @@ def focus_probe(excluded_pids=()):
             error, owner=AX.AXUIElementGetPid(focused,None)
             if error or owner!=pid: return None,'The focused element is not in VS Code.'
             error,role=AX.AXUIElementCopyAttributeValue(focused,'AXRole',None)
-            if error or role not in {'AXTextArea','AXTextField','AXOutline','AXButton','AXGroup','AXScrollArea','AXWebArea'}: return None,'VS Code focus is on something LMemM does not read (%s).'%role
+            if error or role not in {'AXTextArea','AXTextField','AXOutline','AXButton','AXGroup','AXScrollArea','AXWebArea'}: return None,'VS Code focus is on something Trace does not read (%s).'%role
             error,subrole=AX.AXUIElementCopyAttributeValue(focused,'AXSubrole',None)
-            if subrole=='AXSecureTextField' or error not in (0,-25205,-25212) or role=='AXTextField' and (error or subrole is None): return None,'VS Code focus is on a field LMemM will not read.'
+            if subrole=='AXSecureTextField' or error not in (0,-25205,-25212) or role=='AXTextField' and (error or subrole is None): return None,'VS Code focus is on a field Trace will not read.'
         element=AX.AXUIElementCreateApplication(pid)
         error, window=AX.AXUIElementCopyAttributeValue(element,'AXFocusedWindow',None)
         if error or window is None: return None,'VS Code has no focused window.'

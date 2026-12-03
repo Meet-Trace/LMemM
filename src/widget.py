@@ -1,4 +1,4 @@
-"""LMemM - the on-screen pill. A tiny bar at the bottom of the screen, like Wispr Flow.
+"""Trace - the on-screen pill. A tiny bar at the bottom of the screen, like Wispr Flow.
 
     resting   a thin pill, nearly invisible
     notes     a small pill with a number: edits waiting on the thing in front
@@ -29,7 +29,7 @@
               finished notes by day, tap a ring to reopen. "Marked done · Undo" reverts the last
               batch for 6 s (rules.py R10).
 
-    pause     a plain "Pause LMemM" row ends the card; it asks for how long (1 hour, until tomorrow,
+    pause     a plain "Pause Trace" row ends the card; it asks for how long (1 hour, until tomorrow,
               until you resume). Any pause, yours or "you stepped away", is one pause mark on the
               pill; its card says which, when it ends, and has Resume if you paused it (rules.py R9).
 
@@ -205,7 +205,7 @@ def _label(text, size=11, bold=False, color=None, frame=(0, 0, 10, 10), wrap=Fal
 
 class _KeyPanel(NSPanel):
     """A panel that can take the keyboard (for the name and search fields) without
-    activating LMemM, so the app you were in stays in front."""
+    activating Trace, so the app you were in stays in front."""
 
     def canBecomeKeyWindow(self):
         return True
@@ -733,10 +733,10 @@ class Widget:
         if state == "saved":
             return self.saved or "Saved"
         if self.count:
-            return f"LMemM, {self.count} open note{'s' * (self.count != 1)}"
+            return f"Trace, {self.count} open note{'s' * (self.count != 1)}"
         if state == "suggest":
-            return "LMemM, group these things into a project?"
-        return "LMemM"
+            return "Trace, group these things into a project?"
+        return "Trace"
 
     def peek_text(self):
         if not self.count:
@@ -1168,7 +1168,7 @@ class Widget:
         return self._toast(body, y + 4)
 
     def _pause_row(self, body, y):
-        """The plain "Pause LMemM" row at the bottom of the card."""
+        """The plain "Pause Trace" row at the bottom of the card."""
         tap = _Tap.alloc().initWithFrame_callback_(NSMakeRect(6, y + 2, CARD_W - 12, 28), lambda: self._go("pause"))
         mute = NSColor.secondaryLabelColor()
         image = _symbol("pause.fill")
@@ -1177,7 +1177,7 @@ class Widget:
             holder.setImage_(image)
             holder.setContentTintColor_(mute)
             tap.addSubview_(holder)
-        tap.addSubview_(_label("Pause LMemM", 12, color=mute, frame=(PAD - 6 + 22, 6, CARD_W - 80, 16))[0])
+        tap.addSubview_(_label("Pause Trace", 12, color=mute, frame=(PAD - 6 + 22, 6, CARD_W - 80, 16))[0])
         tap.addSubview_(_label("›", 13, color=mute, frame=(CARD_W - 12 - PAD - 4, 5, 14, 16))[0])
         body.addSubview_(tap)
         return y + 32
@@ -1226,12 +1226,12 @@ class Widget:
         """Screen access is off, or this window is private."""
         if self._mark() == "screen_off":
             y = self._state(body, y, "eye.slash", "bad", "Screen access is off",
-                            "LMemM can’t see what you’re working on.")
+                            "Trace can’t see what you’re working on.")
             self._button(body, (8, y, CARD_W - 16, 33), "Open System Settings", self._open_settings, primary=True)
             return y + 41
         if self._mark() == "unwatched":
             return self._state(body, y, "circle.slash", "soft", "Not watching this app",
-                               "You chose where LMemM looks, and this isn’t one of those apps.")
+                               "You chose where Trace looks, and this isn’t one of those apps.")
         return self._state(body, y, "lock", "soft", "Private window", "Nothing is remembered from here.")
 
     def _open_settings(self):

@@ -1,4 +1,4 @@
-"""LMemM - a model looks at what you did in each sitting and decides which project it was. Prototype.
+"""Trace - a model looks at what you did in each sitting and decides which project it was. Prototype.
 
 Signals alone cannot tell that a Slack message asking for ABC and the VS Code file where you type ABC
 are one piece of work; reading both can. So, sitting by sitting:

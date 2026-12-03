@@ -33,15 +33,15 @@ Load the extension in VS Code using **Run → Start Debugging** from an extensio
 workspace, or launch a development host using the `code` CLI:
 
 ```bash
-code --new-window --extensionDevelopmentPath="$PWD/extensions/lmemm-source" "$PWD"
+code --new-window --extensionDevelopmentPath="$PWD/extensions/trace-source" "$PWD"
 ```
 
 Connect briefly opens a random challenge tab so Python can verify the exact native window. It closes after acknowledgement; if it stays open, native identity is not yet verified.
 
-In that development window's command palette run **LMemM: Connect Experimental
+In that development window's command palette run **Trace: Connect Experimental
 Project Memory**, and paste the printed grant path. Connect separately in each
 approved project window. At most eight clients can register; one verified focused
-window supplies source text at a time. **LMemM: Disconnect Source Sharing** stops
+window supplies source text at a time. **Trace: Disconnect Source Sharing** stops
 that window. Re-run Connect to resume after the extension's own Pause command.
 
 Accessibility permission is required for the terminal launching Python. Electron
@@ -90,7 +90,7 @@ $PY scripts/live_project_memory.py --data-dir "$PWD/data/live-pilot" stop
 Ctrl-C also stops. Context requires retained evidence for that exact workspace root.
 Use `--json` for structured inspection. Source snapshots show observed content;
 they do not prove authorship, changes completed or decisions made. Intentional
-notes through **LMemM: Record Intentional Project Note** are user-authored sources. Short, single-line `TODO:` notes use deterministic source-backed task classification; observed-file TODOs are not promoted. This is explicit-note parsing, not a claim of general semantic accuracy. Wait for **LMemM: project note saved locally** before submitting another note. A failed or interrupted delivery reports an error; submit again after reconnecting. Test decisions and tasks as separate notes, for example `We chose SQLite because memory should stay local.` and `TODO: test restart recovery.`
+notes through **Trace: Record Intentional Project Note** are user-authored sources. Short, single-line `TODO:` notes use deterministic source-backed task classification; observed-file TODOs are not promoted. This is explicit-note parsing, not a claim of general semantic accuracy. Wait for **Trace: project note saved locally** before submitting another note. A failed or interrupted delivery reports an error; submit again after reconnecting. Test decisions and tasks as separate notes, for example `We chose SQLite because memory should stay local.` and `TODO: test restart recovery.`
 Noncanonical/symlink document aliases are denied; open canonical paths. No manual project linking is required: canonical roots anchor project identity.
 
 Closed episodes without an inference job are recovered in bounded batches when native VS Code focus is verified, including retained notes across restart. Only evidence from currently approved roots is eligible. Only jobs cancelled specifically by a native-focus boundary may automatically retry, at most twice per episode. Pause/access cancellations and failures do not automatically retry. The explicit `retry_notes` control requests bounded retries of cancelled intentional-note episodes in currently approved roots; it waits for verified native focus and is cleared by pause.

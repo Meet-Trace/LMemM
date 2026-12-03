@@ -11,7 +11,7 @@ from unittest.mock import patch
 from PIL import Image, ImageDraw
 
 import config
-import lmemm
+import trace_cli
 import macos
 import resolver
 import store
@@ -115,8 +115,8 @@ class MemoryPipelineTests(unittest.TestCase):
             self.assertEqual(len(timeline), 1)
             self.assertEqual(timeline[0]["item"], item["id"])
             output = io.StringIO()
-            with contextlib.redirect_stdout(output), patch("sys.argv", ["lmemm.py", "memory", "1", "--content"]):
-                lmemm.main()
+            with contextlib.redirect_stdout(output), patch("sys.argv", ["trace_cli.py", "memory", "1", "--content"]):
+                trace_cli.main()
             self.assertIn("SQLite", output.getvalue())
             self.assertIn("PostgreSQL", output.getvalue())
             self.assertIn("Decision quote (unverified)", output.getvalue())

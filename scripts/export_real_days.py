@@ -21,7 +21,7 @@ import real_days  # noqa: E402
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--memory-dir", default=None, help="default: LMemM's memory folder")
+    p.add_argument("--memory-dir", default=None, help="default: Trace's memory folder")
     p.add_argument("--out", default=None, help="default: <data>/labelled-days")
     p.add_argument("--from", dest="first", help="first day, YYYY-MM-DD")
     p.add_argument("--to", dest="last", help="last day, YYYY-MM-DD")

@@ -1,4 +1,4 @@
-"""LMemM - the main window. It draws window_model.view() (the state banner) and
+"""Trace - the main window. It draws window_model.view() (the state banner) and
 page_model.view() (the project page), and forwards presses; it decides nothing (S8, W1-W6 in
 window_model.py, P1-P8 in page_model.py). Only the drawing is here, so a Mac is needed to look at it.
 
@@ -196,7 +196,7 @@ class _WindowMenuTarget(NSObject):
     def goBack_(self, sender):
         self.actions["back"]()
 
-    def quitLMemM_(self, sender):
+    def quitTrace_(self, sender):
         self.actions["quit"]()
 
 
@@ -515,7 +515,7 @@ class MainWindow:
             self._dialog()
 
     def _regular(self, on):
-        """While the window is open LMemM is a normal app (in the Dock and ⌘-Tab, so you can come back to it from
+        """While the window is open Trace is a normal app (in the Dock and ⌘-Tab, so you can come back to it from
         any other app); when it is closed it goes back to living in the menu bar."""
         try:
             NSApplication.sharedApplication().setActivationPolicy_(0 if on else 1)
@@ -524,7 +524,7 @@ class MainWindow:
 
     def _install_menu(self):
         """The Mac menu bar while the window is up: Close, Minimize, Zoom, the editing keys text fields need
-        (⌘C ⌘V ⌘A), ⌘K for search, ⌘, for Settings, ⌘[ for Back, ⌘Q to quit LMemM."""
+        (⌘C ⌘V ⌘A), ⌘K for search, ⌘, for Settings, ⌘[ for Back, ⌘Q to quit Trace."""
         def item(menu, title, action, key="", target=None, mask=None):
             it = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title, action, key)
             if target is not None:
@@ -541,10 +541,10 @@ class MainWindow:
             bar.addItem_(holder)
             return sub
         bar = NSMenu.alloc().initWithTitle_("")
-        app = submenu(bar, "LMemM")
+        app = submenu(bar, "Trace")
         item(app, "Settings…", "openSettings:", ",", self.menu_target)
         app.addItem_(NSMenuItem.separatorItem())
-        item(app, "Quit LMemM", "quitLMemM:", "q", self.menu_target)
+        item(app, "Quit Trace", "quitTrace:", "q", self.menu_target)
         edit = submenu(bar, "Edit")
         for title, action, key in (("Undo", "undo:", "z"), ("Redo", "redo:", "Z"), (None, None, None), ("Cut", "cut:", "x"),
                                    ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")):
@@ -738,7 +738,7 @@ class MainWindow:
 
     def render(self):
         """Draw the window. A failure here is printed and skipped: the window is never allowed to
-        stop LMemM from remembering."""
+        stop Trace from remembering."""
         try:
             self._render()
         except Exception:
@@ -1204,7 +1204,7 @@ class MainWindow:
 
     def _app_icon(self, parent, app, x, y, size=30, kind="", url=None):
         """The best real icon there is: the installed app's, else the web page's favicon from the
-        browser (`url`, `kind`), else a dimmed LMemM mark as a placeholder."""
+        browser (`url`, `kind`), else a dimmed Trace mark as a placeholder."""
         url = favicons.address(app, kind, url)
         image = self._app_image(app)                      # an installed app (WhatsApp.app) has its own icon
         if image is not None:
@@ -1212,7 +1212,7 @@ class MainWindow:
             return
         image = self._favicon(url) if url else None       # else the tab's icon from the browser
         if image is None:
-            self._placeholder(parent, x, y, size)         # nothing to be had: LMemM's own mark, dimmed
+            self._placeholder(parent, x, y, size)         # nothing to be had: Trace's own mark, dimmed
             return
         # A favicon is a small bitmap that fills its whole square, unlike an app icon, which has its
         # margin built in. Sit it in a soft rounded tile at the same visual size, so every row matches.
@@ -1231,7 +1231,7 @@ class MainWindow:
         parent.addSubview_(holder)
 
     def _placeholder(self, parent, x, y, size):
-        """For a thing whose own icon we cannot find: the LMemM icon at half strength."""
+        """For a thing whose own icon we cannot find: the Trace icon at half strength."""
         mark = NSApplication.sharedApplication().applicationIconImage()
         if mark is None:
             kit.tile(parent, ("circle.dashed", "app.fill"), kit.mute(), x, y, size)
@@ -1366,7 +1366,7 @@ class MainWindow:
                 from AppKit import NSOpenPanel
                 NSApplication.sharedApplication().activateIgnoringOtherApps_(True)     # bring the chooser in front
                 panel=NSOpenPanel.openPanel();panel.setCanChooseDirectories_(True);panel.setCanChooseFiles_(False);panel.setAllowsMultipleSelection_(False)
-                panel.setMessage_('Choose the folder for this project. LMemM will keep only new text you view there and the notes you add.')
+                panel.setMessage_('Choose the folder for this project. Trace will keep only new text you view there and the notes you add.')
                 panel.setPrompt_('Enable Memory')
                 def chosen(result):                          # a sheet on this window: it cannot open out of sight, and the app never blocks
                     if result==1:self._memory_dispatch('enroll',{'root':str(panel.URL().path())})
@@ -1393,7 +1393,7 @@ class MainWindow:
                 from AppKit import NSAlert
                 alert=NSAlert.alloc().init()
                 alert.setMessageText_('Delete this saved snapshot?' if action=='forget_source' else 'Delete this project’s retained memory?')
-                alert.setInformativeText_('Removes retained evidence and its search/graph connections. Original notes, files and pages remain. New edits or saves may create new snapshots. This cannot be undone in LMemM.')
+                alert.setInformativeText_('Removes retained evidence and its search/graph connections. Original notes, files and pages remain. New edits or saves may create new snapshots. This cannot be undone in Trace.')
                 alert.addButtonWithTitle_('Delete');alert.addButtonWithTitle_('Cancel')
                 def forgotten(response):
                     if response==1000:self._memory_dispatch('delete_saved_source',{'source_id':payload['source_id']}) if action=='forget_source' else self._memory_dispatch('delete_project_memory',{})
@@ -1408,7 +1408,7 @@ class MainWindow:
                 action={'confirm_model':'install_model','confirm_agent':'connect_agent','confirm_disconnect':'disconnect'}[chosen];payload={'approved':True}
             elif action=='allow_accessibility':
                 import permissions
-                permissions.MacSystem().open_settings('ax')        # lists LMemM there, then opens the page
+                permissions.MacSystem().open_settings('ax')        # lists Trace there, then opens the page
                 return
             elif action=='copy_codex_prompt':
                 from AppKit import NSPasteboard
@@ -1416,7 +1416,7 @@ class MainWindow:
                 project=(self.memory_snapshot.get('binding') or {}).get('project_id')
                 if project:
                     now=datetime.now(timezone.utc);fmt='%Y-%m-%dT%H:%M:%SZ'
-                    prompt=('Use only the lmemm_memory tools. Call get_project_context for project_id %s with start %s and end %s. '
+                    prompt=('Use only the trace_memory tools. Call get_project_context for project_id %s with start %s and end %s. '
                             'List my open tasks and decisions, with their citations.')%(project,(now-timedelta(days=30)).strftime(fmt),(now+timedelta(days=1)).strftime(fmt))
                     paste=NSPasteboard.generalPasteboard();paste.clearContents();paste.setString_forType_(prompt,'public.utf8-plain-text')
                     self.done={"message":"Copied. Paste it into Codex.","undo":None,"until":time.time()+3};self.render_now()
@@ -1655,7 +1655,7 @@ class MainWindow:
         if n > 3:
             kit.put_text(box, f"+{n - 3} more", 58, top, w - 58 - 14, 12, 400, kit.mute(), wrap=False, height=18)
             top += 20
-        kit.put_text(box, "Dismiss it and LMemM will not suggest this again.", 58, top + 2, w - 58 - 14, 12, 400, kit.mute(), wrap=False, height=18)
+        kit.put_text(box, "Dismiss it and Trace will not suggest this again.", 58, top + 2, w - 58 - 14, 12, 400, kit.mute(), wrap=False, height=18)
         return top + 20 - 12
 
     def _suggested(self, doc, e, x, y, w):
@@ -1681,7 +1681,7 @@ class MainWindow:
             if n > 5:
                 kit.put_text(box, f"+{n - 5} more after these", 14, top + 2, inner, 12, 400, kit.mute(), wrap=False, height=18)
                 top += 22
-            kit.put_text(box, "“Not here” keeps a thing out of this project for good. LMemM will not suggest it again.",
+            kit.put_text(box, "“Not here” keeps a thing out of this project for good. Trace will not suggest it again.",
                          14, top + 2, inner, 12, 400, kit.mute(), wrap=False, height=18)
             return top + 22 - 12
         return self._card_box(doc, x, y, w, rows) + 20
@@ -1776,7 +1776,7 @@ class MainWindow:
         return y + 30
 
     def _set_privacy(self, doc, privacy, x, y, w):
-        y = self._section(doc, "LMemM never reads", x, y, w)
+        y = self._section(doc, "Trace never reads", x, y, w)
         for text in privacy["always"]:
             row = self._tap(doc, x, y, w, 40, None, fill=True)
             kit.tile(row, ("lock.fill", "lock"), kit.mute(), 12, 7, 26)
@@ -1822,11 +1822,11 @@ class MainWindow:
 
     def _set_data(self, doc, data, x, y, w):
         line = (f"{data['files']:,} file{'s' * (data['files'] != 1)} · {menu_model.size_text(data['bytes'])}" if data["known"]
-                else "LMemM cannot read its data folder.")
+                else "Trace cannot read its data folder.")
         y = self._row(doc, x, y, w, "Everything stays on this Mac", (data["where"] + "  ·  " if data["known"] else "") + line, height=60)
-        y = self._row(doc, x, y, w, "Memory file", "Everything LMemM remembers, in one readable file.",
+        y = self._row(doc, x, y, w, "Memory file", "Everything Trace remembers, in one readable file.",
                       lambda row, rw: kit.button(row, "Show in Finder", rw - 14 - 130, 14, 130, 32, lambda: self.on_press("show_file"), kind="outline", size=13, weight=600))
-        return self._row(doc, x, y, w, "Delete all my data", "Asks first, says what goes, then restarts LMemM.",
+        return self._row(doc, x, y, w, "Delete all my data", "Asks first, says what goes, then restarts Trace.",
                          lambda row, rw: kit.button(row, "Delete…", rw - 14 - 130, 14, 130, 32, lambda: self.on_press("delete"), kind="outline", size=13, weight=600))
 
     def _side_foot(self, side):
@@ -2242,7 +2242,7 @@ class MainWindow:
         return bottom + 28
 
     def _moment(self, doc, page, image, x, y, w):
-        """The screenshot LMemM kept: a thin edge, a caption, and Full size set right after the caption."""
+        """The screenshot Trace kept: a thin edge, a caption, and Full size set right after the caption."""
         size = image.size()
         h = min(w * size.height / max(size.width, 1), 340)
         w = h * size.width / max(size.height, 1)

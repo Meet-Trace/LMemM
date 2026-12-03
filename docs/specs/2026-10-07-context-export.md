@@ -14,7 +14,7 @@ per-frame/per-visit bookkeeping, not because the content is large.
 
 ## Decision
 
-A separate, derived export (`context.py`, `lmemm.py context`) rather than changing
+A separate, derived export (`context.py`, `trace_cli.py context`) rather than changing
 `memory.json` itself — the tracker still needs its own full data to function.
 
 Per thing, kept: app, title, one-line status (`doing`), a plain-English `when` (span +
@@ -35,5 +35,5 @@ On Aditya's own archived data: 9 things in `memory.json` (9.4 KB) plus that sess
 
 ## Files
 
-`context.py` (new), `lmemm.py` (`context` command), `tests/test_context.py` (15 tests).
+`context.py` (new), `trace_cli.py` (`context` command), `tests/test_context.py` (15 tests).
 142/142 total.

@@ -1,4 +1,4 @@
-"""LMemM - the living ambient canvas: the supplied artwork behind the window, with light that very slowly moves.
+"""Trace - the living ambient canvas: the supplied artwork behind the window, with light that very slowly moves.
 
 Layer-backed views and Core Animation, nothing drawn per frame:
 

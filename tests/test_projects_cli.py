@@ -1,4 +1,4 @@
-"""`lmemm.py projects` (projects_cli.py): the tree from the terminal. Runs without a Mac."""
+"""`trace_cli.py projects` (projects_cli.py): the tree from the terminal. Runs without a Mac."""
 
 import tempfile
 import unittest

@@ -1,4 +1,4 @@
-"""LMemM - putting things in projects from the window, as plain functions. No UI, all tested.
+"""Trace - putting things in projects from the window, as plain functions. No UI, all tested.
 
 Step 7 shaped the project tree; this is the other half: where each thing lives. A thing has one
 main project and may be "also in" others (R13). The window can do five things with one thing or a
@@ -7,12 +7,12 @@ handful selected together, and every one goes through project_actions.do so it c
     T1  Move to: the chosen project becomes the main one. Also in: it joins without leaving.
         Both are picked from live projects only, never one it is already in.
     T2  Not in a project takes it out and keeps it from being suggested back there for good (R14).
-        Nothing is lost: the thing stays in LMemM.
+        Nothing is lost: the thing stays in Trace.
     T3  Forget is the one thing that removes a thing from memory. It asks first, says what goes
         with it (its open notes), and can still be undone from the toast. It never touches
         projects.
     T4  "Why it is here" only says what is stored: the main project, the others, the places it is
-        kept out of. It never claims a reason LMemM did not record.
+        kept out of. It never claims a reason Trace did not record.
     T6  The pill and the window agree: what the pill files, takes out or refuses by name goes
         through the same project tree (file_by_name, unfile_main, decline_by_name).
     T5  Every error is a sentence a person can act on; a thing that is gone since the page was
@@ -71,7 +71,7 @@ def plan_forget(items, ids):
             f" and {page_model.plural(open_notes, 'open note')}" if open_notes else ""
     it = "it" if len(found) == 1 else "them"
     return {"title": f"Forget {_what(found)}?",
-            "text": f"LMemM stops remembering {_what(found)}{extra}. If you open {it} again, {it} can be remembered anew. "
+            "text": f"Trace stops remembering {_what(found)}{extra}. If you open {it} again, {it} can be remembered anew. "
                     "Projects are not touched. You can undo this for a few seconds.",
             "button": "Forget"}
 

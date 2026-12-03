@@ -1,4 +1,4 @@
-"""LMemM - which apps LMemM may look at.
+"""Trace - which apps Trace may look at.
 
 First-run setup lets a person say "only in these apps". That choice is a list of bundle ids
 (`watch_apps`, stored in the user block of memory.json). The rule is two lines:
@@ -17,12 +17,12 @@ import plistlib
 
 APP_DIRS = ("/Applications", "/Applications/Utilities", "/System/Applications",
             "/System/Applications/Utilities", "~/Applications")
-HIDDEN_IDS = {"com.lmemm.listen"}          # LMemM's own helper is never offered
+HIDDEN_IDS = {"com.lmemm.listen"}          # Trace's own helper is never offered
 MAX_WATCHED = 500                          # more than any real person picks; bounds the stored list
 
 
 def watched(watch_apps, bundle_id):
-    """True when LMemM may look at the app with this bundle id. `watch_apps` is a list of
+    """True when Trace may look at the app with this bundle id. `watch_apps` is a list of
     {"id", "name"} entries (or bare ids); empty or None means every app."""
     ids = _ids(watch_apps)
     if not ids:
@@ -70,7 +70,7 @@ def describe(watch_apps, limit=2):
 
 def installed(dirs=None):
     """The apps a person has installed, for the picker: [{"id", "name", "path"}] sorted by
-    name. Background-only apps and LMemM's own helper are left out. Reads each app's
+    name. Background-only apps and Trace's own helper are left out. Reads each app's
     Info.plist; a damaged one is skipped. Needs no permission."""
     found, seen = [], set()
     for base in dirs if dirs is not None else APP_DIRS:

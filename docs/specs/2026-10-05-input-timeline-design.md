@@ -46,7 +46,7 @@ Installed Quartz bindings expose the needed event-tap, permission, timestamp and
 - `input_monitor.py`: native event-tap adapter, permission/focus/target gates and explicit start/stop/status.
 - `input_store.py`: retention, links, contributions and safe deletion/recovery.
 - `tracker.py`: opt-in lifecycle, context/privacy gates, pause handling, capture triggers and late capture/item linkage.
-- `lmemm.py`: opt-in flags, event inspection and pause/resume controls.
+- `trace_cli.py`: opt-in flags, event inspection and pause/resume controls.
 - Tests separate pure aggregation, timestamp/context boundaries, native adapter permission/lifecycle behavior and tracker persistence. Existing content, notes, document identity and both old/new memory formats must remain working.
 
 ## Verification

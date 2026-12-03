@@ -1,4 +1,4 @@
-"""LMemM - what macOS lets this app do, and the ways to change it. The Mac side of onboarding.py.
+"""Trace - what macOS lets this app do, and the ways to change it. The Mac side of onboarding.py.
 
 Nothing here prompts by itself except ask_voice(). The facts are read with calls that only
 look (CGPreflightScreenCaptureAccess, AXIsProcessTrusted, the speech helper's --status), on a
@@ -40,7 +40,7 @@ def screen_allowed_here():
 
 def screen_allowed_fresh():
     """Would a brand-new process be allowed? True with screen_allowed_here() False means the
-    switch is on but LMemM must restart."""
+    switch is on but Trace must restart."""
     try:
         from semantic_memory.runtime_environment import worker_argv
         out = subprocess.run(worker_argv('permission-probe'), capture_output=True, text=True, timeout=5)
@@ -57,13 +57,13 @@ def accessibility_trusted():
 
 
 def voice_helper(mode, timeout=75):
-    """Run the speech helper (LMemM Listen) in "--status" or "--authorize" mode and return
+    """Run the speech helper (Trace Listen) in "--status" or "--authorize" mode and return
     {"mic": ..., "speech": ...} (words from macOS), or None when it could not run.
     --status never prompts; --authorize lets macOS ask for Speech Recognition, then Microphone."""
     import dictation
     if not dictation.ensure_listener():
         return None
-    out = os.path.join(tempfile.mkdtemp(prefix="lmemm-perm-"), "answer.json")
+    out = os.path.join(tempfile.mkdtemp(prefix="trace-perm-"), "answer.json")
     try:
         subprocess.run(["open", "-W", "-n", "-g", dictation.LISTEN_APP, "--args", mode, out],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
@@ -146,7 +146,7 @@ class MacSystem:
     # -- doing things
 
     def ask_voice(self):
-        """Let macOS ask for Speech Recognition, then Microphone, for "LMemM Listen"."""
+        """Let macOS ask for Speech Recognition, then Microphone, for "Trace Listen"."""
         if self._voice_busy:
             return
 

@@ -383,7 +383,7 @@ class AccessTests(Base):
     def test_screen_recording_turned_on_needs_a_restart(self):
         s = self.to(self.setup(screen=False, screen_fresh=True), "access")
         row = self.row(s, "screen")
-        self.assertEqual((row["state"], row["action"], row["button"]), (ob.RESTART, "restart", "Restart LMemM"))
+        self.assertEqual((row["state"], row["action"], row["button"]), (ob.RESTART, "restart", "Restart Trace"))
         self.assertEqual(row["line"], "Turned on. Restart to finish.")
         self.assertFalse(s.press("settings", "screen"))
         self.assertTrue(s.press("restart"))
@@ -487,7 +487,7 @@ class DoneTests(Base):
     def test_done_with_a_restart_pending_offers_restart_and_not_now(self):
         s = self.to(self.setup(screen=False, screen_fresh=True), "done")
         v = s.view()
-        self.assertEqual((v["primary"]["label"], v["primary"]["action"]), ("Restart LMemM", "restart"))
+        self.assertEqual((v["primary"]["label"], v["primary"]["action"]), ("Restart Trace", "restart"))
         self.assertEqual(v["secondary"], {"label": "Not now", "action": "finish"})
         self.assertFalse(s.completed)
         self.assertTrue(s.finish())                                          # "Not now" is a way out

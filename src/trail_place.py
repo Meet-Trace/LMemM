@@ -1,4 +1,4 @@
-"""LMemM - which place is this? A chat, an AI conversation, an email, a doc, a page, a file.
+"""Trace - which place is this? A chat, an AI conversation, an email, a doc, a page, a file.
 
 Pure rules over a Snapshot (trail_ax.py) plus the app and URL, so they are tested everywhere.
 

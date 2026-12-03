@@ -298,7 +298,7 @@ class ThingPageTests(unittest.TestCase):
         page = pm.view(reg, items, pm.press(reg, pm.new_state(), "thing", "d", items), NOW)["main"]
         self.assertEqual(([x["text"] for x in page["open"]], [x["text"] for x in page["done"]]), (["call Lee"], ["buy soil"]))
 
-    def test_it_shows_what_lmemm_read_as_short_passages(self):
+    def test_it_shows_what_trace_read_as_short_passages(self):
         reg, items, ids = world()
         text = "\n".join(f"Line {n} of the Q3 plan" for n in range(10)) + "\n\nLine 0 of the Q3 plan"
         items["a"]["content"] = {"version": 1, "excerpts": [
@@ -332,7 +332,7 @@ class ThingPageTests(unittest.TestCase):
     def test_a_passage_says_where_it_was_and_what_it_was_without_the_raw_text(self):
         src = {"url": "https://www.godaddy.com/domainsearch/find?q=trace", "app": "Chrome", "window": "Domain search"}
         self.assertEqual(pm.place_of(src), "godaddy.com/domainsearch/find?q=trace")                        # the page address
-        self.assertEqual(pm.place_of({"app": "VS Code", "window": "lmemm.py — LMemM"}), "lmemm.py — LMemM · VS Code")
+        self.assertEqual(pm.place_of({"app": "VS Code", "window": "trace_cli.py — Trace"}), "trace_cli.py — Trace · VS Code")
         self.assertEqual(pm.place_of({"app": "Notes", "window": "Notes"}), "Notes")
         self.assertEqual(pm.place_of({}), "Screen")
         content = {"excerpts": [{"id": "a", "text": "Istyronly with 3 yrtorm O", "source": src}, {"id": "b", "text": "older words"}]}

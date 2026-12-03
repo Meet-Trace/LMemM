@@ -1,38 +1,38 @@
 #!/usr/bin/env python3
 """
-LMemM - the one command.
+Trace - the one command.
 
-    lmemm.py                          a menu of everything below - start here
-    lmemm.py start [--every N] [--no-widget] [--input-events --input-app com.microsoft.VSCode]
+    trace_cli.py                          a menu of everything below - start here
+    trace_cli.py start [--every N] [--no-widget] [--input-events --input-app com.microsoft.VSCode]
                                       watch and remember (Ctrl-C to stop)
-    lmemm.py memory [N] [--content] [--events]
+    trace_cli.py memory [N] [--content] [--events]
                                       what's remembered + the latest session's timeline
-    lmemm.py notes [--all] [PROJECT]  pending edits (your ⌃⌥N notes) by project
-    lmemm.py notes done ID… | notes reopen ID…
-    lmemm.py suggest [NAME] [ID…]     offer things as one project (stands in for the model)
-    lmemm.py suggest-for PROJECT [ID…]
+    trace_cli.py notes [--all] [PROJECT]  pending edits (your ⌃⌥N notes) by project
+    trace_cli.py notes done ID… | notes reopen ID…
+    trace_cli.py suggest [NAME] [ID…]     offer things as one project (stands in for the model)
+    trace_cli.py suggest-for PROJECT [ID…]
                                       offer things for an existing project (the three latest not in it, or the ids)
-    lmemm.py summarize [N]      write the AI summaries now for the N (12) latest things without one
-    lmemm.py look-for-projects [--dry-run [--days N] [--method ai|assign] [--calls N] [--explain]]
+    trace_cli.py summarize [N]      write the AI summaries now for the N (12) latest things without one
+    trace_cli.py look-for-projects [--dry-run [--days N] [--method ai|assign] [--calls N] [--explain]]
                                       look for projects in the last two weeks now and suggest them
                                       (--dry-run: only print what would be suggested; files and offers nothing.
                                       The ai method still caches the models' answers and logs the look)
-    lmemm.py projects [--all] | projects new|rename|move|archive|restore|merge|delete …
+    trace_cli.py projects [--all] | projects new|rename|move|archive|restore|merge|delete …
                                       look at and shape the project tree (any depth)
-    lmemm.py context [SESSION] [--days N]
+    trace_cli.py context [SESSION] [--days N]
                                       a clean export for handing to an AI: what you did
                                       and why, grouped by project, with no operational detail
-    lmemm.py trail start|show|places|status|pause|resume|forget|probe
+    trace_cli.py trail start|show|places|status|pause|resume|forget|probe
                                       the event trail: what you are doing, from app events (see docs/specs)
-    lmemm.py status | pause | resume | open  control the running tracker or open its window
-    lmemm.py pin                      force-save the current screen
-    lmemm.py note                     open the note window (same as ⌃⌥N)
-    lmemm.py delete-session ID (--dry-run | --confirm ID)
-    lmemm.py delete-all (--dry-run | --confirm)
-                                      remove everything LMemM has kept, on this Mac
-    lmemm.py setup [--again]          first-run setup, then LMemM starts (also runs once before `start`)
+    trace_cli.py status | pause | resume | open  control the running tracker or open its window
+    trace_cli.py pin                      force-save the current screen
+    trace_cli.py note                     open the note window (same as ⌃⌥N)
+    trace_cli.py delete-session ID (--dry-run | --confirm ID)
+    trace_cli.py delete-all (--dry-run | --confirm)
+                                      remove everything Trace has kept, on this Mac
+    trace_cli.py setup [--again]          first-run setup, then Trace starts (also runs once before `start`)
 
-Any of these also works by number from the menu (`lmemm.py`), which prompts for the
+Any of these also works by number from the menu (`trace_cli.py`), which prompts for the
 same arguments shown above when an action takes them.
 
 How it fits together: see docs/architecture.md.
@@ -55,7 +55,7 @@ import notes  # noqa: E402
 import store  # noqa: E402
 import tracker  # noqa: E402
 
-USAGE = ("usage: lmemm.py [menu] | start [--every N] [--input-events --input-app APP]"
+USAGE = ("usage: trace_cli.py [menu] | start [--every N] [--input-events --input-app APP]"
          " | memory [N] [--content] [--events]"
          " | notes [--all] [PROJECT] | notes done|reopen ID…"
          " | projects [--all] | projects new|rename|move|archive|restore|merge|delete …"
@@ -73,7 +73,7 @@ def show_memory(n, show_content=False, show_events=False):
         if not items and not show_events:
             raise ValueError
     except (OSError, ValueError):
-        sys.exit("nothing remembered yet. Run:  python3 lmemm.py")
+        sys.exit("nothing remembered yet. Run:  python3 trace_cli.py")
     print("remembered (most recent first)\n")
     for i in items[:n]:
         print(f"{i['last_seen'][11:19]}  {i['seconds']:5d}s  x{i['visits']:<2}  "
@@ -148,7 +148,7 @@ def show_input_events(n):
 
 def cmd_start(args):
     from input_monitor import SUPPORTED_INPUT_APPS
-    parser = argparse.ArgumentParser(prog="lmemm.py")
+    parser = argparse.ArgumentParser(prog="trace_cli.py")
     parser.add_argument("--every", type=int, default=config.EVERY)
     parser.add_argument("--input-events", action="store_true")
     parser.add_argument("--input-app", action="append", default=[])
@@ -162,7 +162,7 @@ def cmd_start(args):
     if opts.input_events != bool(opts.input_app) or not set(opts.input_app) <= SUPPORTED_INPUT_APPS:
         parser.error("input monitoring requires --input-events --input-app com.microsoft.VSCode")
     if not opts.no_setup and not first_run_setup():
-        sys.exit("Setup isn't finished. Run LMemM again to pick up where you left off.")
+        sys.exit("Setup isn't finished. Run Trace again to pick up where you left off.")
     tracker.Tracker(every=opts.every, input_apps=set(opts.input_app) or None,
                     input_retention_hours=opts.input_retention_hours, show_widget=not opts.no_widget,
                     trail=not opts.no_trail).run()
@@ -170,7 +170,7 @@ def cmd_start(args):
 
 def first_run_setup(again=False):
     """Show first-run setup if it has not been finished (or when asked again). True when
-    LMemM can go on; False when the window was closed part-way (it resumes next time)."""
+    Trace can go on; False when the window was closed part-way (it resumes next time)."""
     import onboarding
     path = config.paths().onboarding_file
     state = onboarding.load_state(path)
@@ -185,9 +185,9 @@ def first_run_setup(again=False):
 
 def cmd_setup(args):
     if not set(args) <= {"--again", "--no-start"}:
-        sys.exit("usage: lmemm.py setup [--again] [--no-start]")
+        sys.exit("usage: trace_cli.py setup [--again] [--no-start]")
     if not first_run_setup(again="--again" in args):
-        sys.exit("Setup isn't finished. Run  python3 lmemm.py setup  to pick up where you left off.")
+        sys.exit("Setup isn't finished. Run  python3 trace_cli.py setup  to pick up where you left off.")
     if "--no-start" in args:
         print("Setup is done.")
         return
@@ -196,7 +196,7 @@ def cmd_setup(args):
 
 def cmd_delete_all(args):
     import forget
-    parser = argparse.ArgumentParser(prog="lmemm.py delete-all")
+    parser = argparse.ArgumentParser(prog="trace_cli.py delete-all")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--dry-run", action="store_true")
     group.add_argument("--confirm", action="store_true")
@@ -223,7 +223,7 @@ def cmd_memory(args):
         if count < 1:
             raise ValueError
     except ValueError:
-        sys.exit("usage: lmemm.py memory [N] [--content] [--events]")
+        sys.exit("usage: trace_cli.py memory [N] [--content] [--events]")
     show_memory(count, show_content="--content" in args, show_events="--events" in args)
 
 
@@ -231,30 +231,30 @@ def cmd_suggest(args):
     """Offer a project on the pill. With no ids, the four most recent things."""
     name = args[0] if args else "Project"
     if not tracker.send_control("suggest", name=name, ids=args[1:], reason="Opened together"):
-        sys.exit("LMemM isn't running.")
+        sys.exit("Trace isn't running.")
     print(f"offered '{name}' on the pill.")
 
 
 def cmd_suggest_for(args):
     """Offer things for a project on the pill's window. With no ids, the three latest things not in it."""
     if not args:
-        sys.exit("usage: lmemm.py suggest-for PROJECT [ID…]")
+        sys.exit("usage: trace_cli.py suggest-for PROJECT [ID…]")
     import projects
     try:
         pid = projects.resolve(projects.load(), args[0])          # say now if there is no such project
     except ValueError as error:
         sys.exit(str(error))
     if not tracker.send_control("suggest_for", project=args[0], ids=args[1:], reason="Looks like it belongs here"):
-        sys.exit("LMemM isn't running.")
-    print(f"offered things for '{projects.get(projects.load(), pid)['name']}'. Open LMemM and look on that project's page.")
+        sys.exit("Trace isn't running.")
+    print(f"offered things for '{projects.get(projects.load(), pid)['name']}'. Open Trace and look on that project's page.")
 
 
 def cmd_summarize(args):
-    """AI summaries now (screen_summary.py), instead of waiting for you to be idle. Needs LMemM running and Ollama
+    """AI summaries now (screen_summary.py), instead of waiting for you to be idle. Needs Trace running and Ollama
     with the narrator model."""
     count = int(args[0]) if args and args[0].isdigit() else 12
     if not tracker.send_control("summarize", count=count):
-        sys.exit("LMemM isn't running. Open the app, then run this again.")
+        sys.exit("Trace isn't running. Open the app, then run this again.")
     print(f"Summarising up to {count} things. Watch the app's log, then open a thing's page.")
 
 
@@ -299,7 +299,7 @@ def cmd_look_for_projects(args):
             print("\n".join(project_finder_ai.explain(items, planned)))
         return
     if not tracker.send_control("look_for_projects"):
-        sys.exit("LMemM isn't running. `lmemm.py look-for-projects --dry-run` works without it.")
+        sys.exit("Trace isn't running. `trace_cli.py look-for-projects --dry-run` works without it.")
     print("Looking now. Suggestions appear on the pill and at the top of the window.")
 
 
@@ -308,7 +308,7 @@ def cmd_notes(args):
     if args and args[0] in {"done", "reopen"}:
         ids = args[1:]
         if not ids:
-            sys.exit("usage: lmemm.py notes done|reopen ID…")
+            sys.exit("usage: trace_cli.py notes done|reopen ID…")
         done = args[0] == "done"
         if tracker.send_control("notes_done", ids=ids, done=done):
             print(f"sent to the running tracker: {len(ids)} note(s) → {'done' if done else 'open'}")
@@ -327,7 +327,7 @@ def cmd_notes(args):
     view = notes.pending_view(store.load_items(), include_done=include_done)
     projects = [p for p in view["projects"] if wanted in p["project"].lower()]
     if not projects:
-        print("no pending edits" + (f" in '{wanted}'" if wanted else "") + ". Press ⌃⌥N while LMemM runs to add one.")
+        print("no pending edits" + (f" in '{wanted}'" if wanted else "") + ". Press ⌃⌥N while Trace runs to add one.")
         return
     total = sum(p["open"] for p in projects)
     print(f"{total} pending edit{'s' * (total != 1)}\n")
@@ -339,7 +339,7 @@ def cmd_notes(args):
                 state = f"done {n['done']}" if "done" in n else n["at"]
                 print(f"      {n['id']}  {'✓' if 'done' in n else '•'} {n['text'][:90]}   ({state})")
         print()
-    print("mark one done:  lmemm.py notes done <id>")
+    print("mark one done:  trace_cli.py notes done <id>")
 
 
 def record_offline_change(items):
@@ -374,7 +374,7 @@ def cmd_control(action):
 
 
 def cmd_context(args):
-    parser = argparse.ArgumentParser(prog="lmemm.py context")
+    parser = argparse.ArgumentParser(prog="trace_cli.py context")
     parser.add_argument("session", nargs="?")
     parser.add_argument("--days", type=float)
     opts = parser.parse_args(args)
@@ -390,7 +390,7 @@ def cmd_context(args):
 
 def cmd_delete_session(args):
     from input_store import delete_session, plan_session_deletion
-    parser = argparse.ArgumentParser(prog="lmemm.py delete-session")
+    parser = argparse.ArgumentParser(prog="trace_cli.py delete-session")
     parser.add_argument("session")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--dry-run", action="store_true")
@@ -457,7 +457,7 @@ MENU = [
 
 
 def menu_text():
-    lines = ["", "LMemM", "─────"]
+    lines = ["", "Trace", "─────"]
     for item in MENU:
         lines.append(f" {item.key}  {item.label:<28} {item.hint}")
     lines.append(" 0  Quit")
@@ -466,7 +466,7 @@ def menu_text():
 
 
 def interactive_menu(read=input, write=print):
-    """The front door: `lmemm.py` with no arguments. Pick a number, optionally add the
+    """The front door: `trace_cli.py` with no arguments. Pick a number, optionally add the
     same flags the command-line form takes, Enter for the common case. 0 or Ctrl-D/Ctrl-C
     to leave. Every action runs in this same process and returns you to the menu."""
     write(menu_text())

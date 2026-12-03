@@ -5,7 +5,7 @@
     async function projects(){return (await transport('list_projects',{})).projects;}
     return {
       projects,
-      chooseProject:project_id=>serial(async()=>{const project=(await projects()).find(p=>p.project_id===project_id);if(!project)throw Error('Choose an enabled project in LMemM.');await store.set({destination:project});return project;}),
+      chooseProject:project_id=>serial(async()=>{const project=(await projects()).find(p=>p.project_id===project_id);if(!project)throw Error('Choose an enabled project in Trace.');await store.set({destination:project});return project;}),
       save:(tab,selectionOnly=false)=>serial(async()=>{
         if(!tab||tab.incognito||!/^https?:\/\//.test(tab.url||''))throw Error('Private or unsupported page. Nothing captured.');
         const state=await store.get();const project=(await projects()).find(p=>p.project_id===state.destination?.project_id);
@@ -19,5 +19,5 @@
       move:(source_id,project_id)=>serial(async()=>{if(typeof source_id!=='string'||!source_id)throw Error('Choose the exact save to move.');const {lastSave}=await store.get();const project=(await projects()).find(p=>p.project_id===project_id);if(!project)throw Error('Project unavailable.');await transport('move',{source_id,project_id});await store.set({destination:project,...(lastSave?.source_id===source_id?{lastSave:{...lastSave,...project}}:{})});return project;}),
     };
   }
-  root.LMemMBrowser={createSaver};if(typeof module!=='undefined')module.exports={createSaver};
+  root.TraceBrowser={createSaver};if(typeof module!=='undefined')module.exports={createSaver};
 })(globalThis);

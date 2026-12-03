@@ -1,4 +1,4 @@
-"""LMemM - `lmemm.py trail ...`: run the event trail, look at it, pause it, delete it.
+"""Trace - `trace_cli.py trail ...`: run the event trail, look at it, pause it, delete it.
 
     trail start                 run the tracker (Ctrl-C stops)
     trail show [N] [--text]     the last N events (default 40); --text includes what appeared on screen
@@ -21,7 +21,7 @@ import config
 import trail_ax
 from trail_store import TrailStore
 
-USAGE = "usage: lmemm.py trail start|show [N] [--text]|places [--hours H]|status|pause|resume|forget (--last MIN|--app NAME|--all)|probe [SECONDS]"
+USAGE = "usage: trace_cli.py trail start|show [N] [--text]|places [--hours H]|status|pause|resume|forget (--last MIN|--app NAME|--all)|probe [SECONDS]"
 
 
 def hms(ts):
@@ -57,7 +57,7 @@ def describe(e):
 def show(store, n=40, with_text=False):
     events = store.read(limit=None)
     if not events:
-        print("the trail is empty. Run:  python3 lmemm.py trail start")
+        print("the trail is empty. Run:  python3 trace_cli.py trail start")
         return
     for e in events[-n:]:
         print(f'{hms(e["t"])}  {describe(e)}')

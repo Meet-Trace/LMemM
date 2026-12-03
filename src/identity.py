@@ -1,4 +1,4 @@
-"""LMemM - which memory item a screen belongs to: the same thing, or a new one.
+"""Trace - which memory item a screen belongs to: the same thing, or a new one.
 
 One rule for every app. The ref (understand.py) names WHERE you are: a URL, a window,
 a draft slot. A verified source id (a Google Doc's id) is authoritative. Otherwise

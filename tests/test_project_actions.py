@@ -113,7 +113,7 @@ class QuestionTests(unittest.TestCase):
         reg, items, ids = world()
         p = pa.plan(reg, items, "delete", ids["work"])
         self.assertEqual(p["title"], "Delete “Work” and its 2 sub-projects?")
-        self.assertIn("Your 3 things in them stay in LMemM, without a project. Nothing you wrote is lost.", p["text"])
+        self.assertIn("Your 3 things in them stay in Trace, without a project. Nothing you wrote is lost.", p["text"])
         single = pa.plan(reg, items, "delete", ids["home"])
         self.assertEqual(single["title"], "Delete “Home”?")
         self.assertIn("Your 2 things in it stay", single["text"])

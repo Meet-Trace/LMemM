@@ -1,4 +1,4 @@
-"""LMemM - moments: the small, time-ordered digest of what was on screen, one record per stretch of a visit.
+"""Trace - moments: the small, time-ordered digest of what was on screen, one record per stretch of a visit.
 
 Step 2, PR 1 (docs/adr/0002-moments-and-evaluation.md). Pure Python, no macOS imports, no model calls.
 A Moment says WHERE you were, WHEN, HOW you interacted and a DIGEST of what was there. It says nothing about

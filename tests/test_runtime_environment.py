@@ -11,6 +11,6 @@ class RuntimeEnvironmentTests(unittest.TestCase):
     def test_app_restart_uses_native_launcher_not_bundled_python(self):
         from semantic_memory.runtime_environment import launch_argv
         with tempfile.TemporaryDirectory() as d:
-            native=Path(d)/'LMemM';native.touch()
+            native=Path(d)/'Trace';native.touch()
             with patch.object(sys,'frozen','macosx_app',create=True),patch.dict(os.environ,{'EXECUTABLEPATH':str(native)}):
                 self.assertEqual(launch_argv(['setup','--again']),[str(native),'setup','--again'])

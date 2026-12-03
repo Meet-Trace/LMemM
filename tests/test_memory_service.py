@@ -225,7 +225,7 @@ class ServiceTests(unittest.TestCase):
         from semantic_memory.live_focus import Focus
         from semantic_memory.live_bridge import write_private_json
         self.enroll();self.service.tick();bridge=self.service.bridge;client='a'*32
-        challenge=Focus(10,20,(0,0,800,600),title='LMemM '+client)
+        challenge=Focus(10,20,(0,0,800,600),title='Trace '+client)
         self.service.focus_provider=lambda:challenge
         event=bridge.directory/'events'/(client+'.json')
         write_private_json(event,dict(token=bridge.token,session=bridge.session,client=client,seq=1,at=self.service.clock(),kind='connect',revision=bridge.revision,focused=True,window=None))

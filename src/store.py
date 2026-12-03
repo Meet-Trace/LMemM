@@ -1,6 +1,6 @@
-"""LMemM - persistence. Three files, nothing else.
+"""Trace - persistence. Three files, nothing else.
 
-    data/memory/memory.json          every thing LMemM remembers, across all sessions
+    data/memory/memory.json          every thing Trace remembers, across all sessions
     data/memory/sessions/<id>.json   one session's timeline: when you were on what
     data/memory/context/<id>.json    a clean export of one session for handing to an AI (context.py)
 

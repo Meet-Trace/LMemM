@@ -1,4 +1,4 @@
-"""LMemM - the Memory tab's drawing: search, notes and the Settings page. The words, rows and groups it shows come from
+"""Trace - the Memory tab's drawing: search, notes and the Settings page. The words, rows and groups it shows come from
 memory_view.py (pure, tested).
 
 Colour: one blue accent (palette.ACCENT) for every icon, stripe and button. Green, orange and grey appear only as state

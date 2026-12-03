@@ -12,10 +12,10 @@ config.BACKDROP=args.background          # set before the window is built
 app=NSApplication.sharedApplication();app.setActivationPolicy_(0);app.setAppearance_(NSAppearance.appearanceNamed_('NSAppearanceNameAqua'))
 reg=projects.empty();pid=projects.create(reg,'MVP launch · synthetic');items={}
 state=new_memory_state();state['tab']='Memory'
-binding={'project_id':'synthetic-project','ui_project_id':pid,'workspace_root':'/synthetic/lmemm-mvp','enrolled_at':'2026-10-10T09:00:00Z','active':True}
+binding={'project_id':'synthetic-project','ui_project_id':pid,'workspace_root':'/synthetic/trace-mvp','enrolled_at':'2026-10-10T09:00:00Z','active':True}
 result={'decisions':[{'statement':'We decided to use local embeddings because project evidence stays on device.','reason':'because project evidence stays on device.','at':'2026-10-10T10:00:00Z','citations':['synthetic-1']}],
         'open_tasks':[{'statement':'TODO: Verify the project resume flow.','at':'2026-10-10T10:15:00Z','citations':['synthetic-2']}],
-        'recent_evidence':[{'text':'The source bridge captures only approved visible local text.','at':'2026-10-10T10:20:00Z','citation_id':'synthetic-3','locator':'/synthetic/lmemm-mvp/bridge.py','origin_type':'observed_screen_text','truncated':True}],
+        'recent_evidence':[{'text':'The source bridge captures only approved visible local text.','at':'2026-10-10T10:20:00Z','citation_id':'synthetic-3','locator':'/synthetic/trace-mvp/bridge.py','origin_type':'observed_screen_text','truncated':True}],
         'coverage':{'evidence_count':3,'claims':'explicit supported intent only'}}
 snapshot=memory_view(state,binding,{'state':'Ready','model_state':'available'},result)
 actions=[]
@@ -25,7 +25,7 @@ w.show(window_model.view({'screen':True}));app.activateIgnoringOtherApps_(True)
 for label in ['disabled','ready','processing','paused','error','source','overview','settings','settings-paused','settings-error','ask-done','ask-failed','asking','resume-empty','resume-populated','resume-source','folder-free-settings','settings-disconnected','resume-related']:
     state['tab']='Overview' if label.startswith('resume') else 'Overview' if label=='overview' else 'Memory'
     status={'state':{'disabled':'Disabled','processing':'Processing','paused':'Paused','error':'Needs attention'}.get(label,'Ready'),'model_state':'missing' if label=='disabled' else 'available','enrolled_at':'2026-10-10T09:00:00Z','indexed_at':'2026-10-10T10:21:00Z','pending':2 if label=='processing' else 0}
-    state['source']={'text':'We decided to use local embeddings because project evidence stays on device.','locator':'/synthetic/lmemm-mvp/notes.md','at':'2026-10-10T10:00:00Z','citation_id':'synthetic-1','source_id':'synthetic-source','can_open_file':False,'origin_type':'user_note','truncated':False} if label=='source' else None
+    state['source']={'text':'We decided to use local embeddings because project evidence stays on device.','locator':'/synthetic/trace-mvp/notes.md','at':'2026-10-10T10:00:00Z','citation_id':'synthetic-1','source_id':'synthetic-source','can_open_file':False,'origin_type':'user_note','truncated':False} if label=='source' else None
     snapshot=memory_view(state,None if label=='disabled' else binding,status,result)
     if label.startswith('resume'):
         snapshot['result']={} if label=='resume-empty' else dict(result,saved_activity=result['recent_evidence'],related_sources=[])

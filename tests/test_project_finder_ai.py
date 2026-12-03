@@ -224,21 +224,21 @@ class FinderAITest(unittest.TestCase):
         self.assertEqual([name for _, _, (name, _, _) in planned], ["Plan"])
 
     def test_another_model_can_answer_the_work_question_and_is_needed_only_then(self):
-        FakeOllama.models += ("lmemm-work:latest",)
+        FakeOllama.models += ("trace-work:latest",)
         try:
-            config.FINDER_WORK_JUDGE, config.FINDER_WORTH = "lmemm-work", False
+            config.FINDER_WORK_JUDGE, config.FINDER_WORTH = "trace-work", False
             self.assertIsNone(fai.unavailable(self.url))                               # off: nobody asks for it
             FakeOllama.models = ("qwen3.5:0.8b", f"{config.FINDER_JUDGE}:latest", "embeddinggemma:latest")
             self.assertIsNone(fai.unavailable(self.url))
             config.FINDER_WORTH = True
             self.assertEqual(self.find(), [])
-            self.assertIn("lmemm-work", finder.read_log()[-1]["skipped"])               # on: it must be there
-            FakeOllama.models += ("lmemm-work:latest",)
+            self.assertIn("trace-work", finder.read_log()[-1]["skipped"])               # on: it must be there
+            FakeOllama.models += ("trace-work:latest",)
             FakeOllama.seen = []
             self.assertTrue(self.find())
             work = [b for p, b in FakeOllama.seen if "prompt" in b and ai.INSTRUCT_WORK in b["prompt"]]
             self.assertTrue(work)
-            self.assertEqual({b["model"] for b in work}, {"lmemm-work"})                # only it hears that question
+            self.assertEqual({b["model"] for b in work}, {"trace-work"})                # only it hears that question
             others = [b for p, b in FakeOllama.seen if "prompt" in b and ai.INSTRUCT_WORK not in b["prompt"]]
             self.assertEqual({b["model"] for b in others}, {config.FINDER_JUDGE})
             self.assertTrue(all(b["options"]["num_gpu"] == 0 for b in work))            # on the CPU like the rest

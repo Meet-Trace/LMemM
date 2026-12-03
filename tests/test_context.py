@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import config
 import context
-import lmemm
+import trace_cli
 import notes
 import store
 
@@ -78,13 +78,13 @@ class GroupingTests(unittest.TestCase):
     def test_grouped_by_project_most_recent_first(self):
         items = {
             "a": thing("a", app="VS Code", kind="code_file", title="tracker.py",
-                      state={"file": "tracker.py", "project": "LMemM"}, note_texts=["split it"],
+                      state={"file": "tracker.py", "project": "Trace"}, note_texts=["split it"],
                       last="2026-10-06T10:00:00"),
             "b": thing("b", title="Q3 plan", note_texts=["add pricing"], last="2026-10-06T12:00:00"),
             "c": thing("c", title="Empty doc", note_texts=(), excerpts=()),
         }
         projects = context.by_project(items)
-        self.assertEqual([p["project"] for p in projects], ["Q3 plan", "LMemM"])
+        self.assertEqual([p["project"] for p in projects], ["Q3 plan", "Trace"])
         self.assertEqual(sum(len(p["things"]) for p in projects), 2)       # the empty one is gone
 
     def test_for_session_only_includes_things_that_session_touched(self):
@@ -131,15 +131,15 @@ class ExportAndCliTests(unittest.TestCase):
 
     def test_cli_prints_the_document_and_a_summary_line(self):
         out, err = io.StringIO(), io.StringIO()
-        with patch("sys.argv", ["lmemm.py", "context"]), contextlib.redirect_stdout(out), \
+        with patch("sys.argv", ["trace_cli.py", "context"]), contextlib.redirect_stdout(out), \
              contextlib.redirect_stderr(err):
-            lmemm.main()
+            trace_cli.main()
         self.assertEqual(json.loads(out.getvalue())["things"], 1)
         self.assertIn("1 things, 1 open notes", err.getvalue())
 
     def test_cli_days_and_session_are_mutually_exclusive(self):
-        with patch("sys.argv", ["lmemm.py", "context", "s1", "--days", "1"]), self.assertRaises(SystemExit):
-            lmemm.main()
+        with patch("sys.argv", ["trace_cli.py", "context", "s1", "--days", "1"]), self.assertRaises(SystemExit):
+            trace_cli.main()
 
 
 if __name__ == "__main__":

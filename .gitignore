@@ -14,3 +14,8 @@ bin/
 .*.status.json
 dist/
 build/
+
+# Existing-install runtime files remain private during the Trace rename.
+/.lmemm.pid
+/.lmemm.control.json
+/.lmemm.status.json

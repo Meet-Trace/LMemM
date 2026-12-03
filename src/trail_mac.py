@@ -1,4 +1,4 @@
-"""LMemM - the event trail on macOS: the operating system tells us when something changed.
+"""Trace - the event trail on macOS: the operating system tells us when something changed.
 
 Everything that touches macOS for the trail lives here. The decisions (when to look, what the
 user is on, what to log) are in trail_engine.py / trail_place.py and are tested on any OS; this
@@ -467,7 +467,7 @@ class Trail:
         self.store.flush()
 
     def run(self):
-        """Stand-alone: `lmemm.py trail start`."""
+        """Stand-alone: `trace_cli.py trail start`."""
         self.start()
         signal.signal(signal.SIGTERM, lambda *_: setattr(self, "running", False))
         print("trail running. Ctrl-C to stop.")

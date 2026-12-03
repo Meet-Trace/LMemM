@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LMemM - press a hotkey, say what's on your mind, and it's stored on the memory
+Trace - press a hotkey, say what's on your mind, and it's stored on the memory
 entry for whatever you're working on.
 
     HOTKEY (⌃⌥N)  -> a small note window opens and it's already listening:
@@ -12,10 +12,10 @@ The hotkey uses Carbon's RegisterEventHotKey: macOS tells us about that one key
 combination only. No keyboard monitoring, no Accessibility permission.
 
 Speech to text is Apple's on-device speech recognizer, run by a tiny helper app
-(native/listen/listen.m -> bin/LMemM Listen.app, built with clang on first use). It has
+(native/listen/listen.m -> bin/Trace Listen.app, built with clang on first use). It has
 to be its own app: macOS only lets an app with its own microphone/speech usage
 strings use the recognizer. It only runs while the note window is open. First
-time, macOS asks to allow Microphone and Speech Recognition for "LMemM Listen".
+time, macOS asks to allow Microphone and Speech Recognition for "Trace Listen".
 """
 
 import ctypes
@@ -133,7 +133,7 @@ def start_app():
 
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LISTEN_APP = os.path.join(HERE, "bin", "LMemM Listen.app")
+LISTEN_APP = os.path.join(HERE, "bin", "Trace Listen.app")
 
 
 def ensure_listener():
@@ -158,7 +158,7 @@ def ensure_listener():
 
 
 class Listener:
-    """Runs LMemM Listen while the note window is open; reads its running transcript."""
+    """Runs Trace Listen while the note window is open; reads its running transcript."""
 
     def __init__(self):
         self.out = None
@@ -167,7 +167,7 @@ class Listener:
     def start(self):
         if not ensure_listener():
             return False
-        self.out = os.path.join(tempfile.mkdtemp(prefix="lmemm-"), "transcript.txt")
+        self.out = os.path.join(tempfile.mkdtemp(prefix="trace-"), "transcript.txt")
         # `open` makes macOS treat it as its own app (its own permissions); -g keeps
         # it in the background, -n allows a fresh instance each time
         try:

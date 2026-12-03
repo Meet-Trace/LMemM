@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>com.lmemm.listen</string>
-  <key>CFBundleName</key><string>LMemM Listen</string>
+  <key>CFBundleName</key><string>Trace Listen</string>
   <key>CFBundleExecutable</key><string>listen</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSMicrophoneUsageDescription</key><string>LMemM listens while the note window is open, to turn what you say into your note.</string>
-  <key>NSSpeechRecognitionUsageDescription</key><string>LMemM turns what you say into your note, on this Mac.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Trace listens while the note window is open, to turn what you say into your note.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Trace turns what you say into your note, on this Mac.</string>
 </dict>
 </plist>

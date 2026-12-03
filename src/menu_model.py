@@ -1,6 +1,6 @@
-"""LMemM - the menu-bar item, as data. Plain functions, no UI, all tested.
+"""Trace - the menu-bar item, as data. Plain functions, no UI, all tested.
 
-The menu-bar icon answers one question at a glance: is LMemM OK? It follows the pill's
+The menu-bar icon answers one question at a glance: is Trace OK? It follows the pill's
 single mark (rules.pill_mark, R8): one mark for whatever is wrong or paused, red only for a
 permission that is off. The menu under it says the same thing in words, then lists what
 you can do. menubar.py only draws this and forwards clicks; it decides nothing.
@@ -9,20 +9,20 @@ you can do. menubar.py only draws this and forwards clicks; it decides nothing.
         that is off, grey for anything else, and two bars in the grey badge for a pause.
     M2  The first lines of the menu are the status: a short title and one line, the same
         words as the pill's card. Nothing on it is clickable.
-    M3  Quit LMemM is always the last row, and always there.
+    M3  Quit Trace is always the last row, and always there.
     M4  Pause is a plain row, never a hidden shortcut (R9). It opens the same three choices as
-        the pill, each saying when it ends. When you paused it, the row is Resume LMemM
+        the pill, each saying when it ends. When you paused it, the row is Resume Trace
         instead. When the pause is automatic (you stepped away) there is nothing to do, so no
-        row: the title already says it and LMemM resumes by itself.
+        row: the title already says it and Trace resumes by itself.
     M5  Fixing things is one row each, in plain words. "Check access…" opens the right System
         Settings pane for what is off (it says how many are off); when macOS only needs a
-        restart, the menu says so and offers "Restart LMemM" first. "Reopen setup…" and
+        restart, the menu says so and offers "Restart Trace" first. "Reopen setup…" and
         "Delete all my data…" ask once, in words, before they do anything. Delete tells you
-        what it will remove; nothing is deleted while LMemM is running, it stops first.
-    M7  When LMemM has suggestions waiting, "Open LMemM" says how many ("2 suggestions") so you
+        what it will remove; nothing is deleted while Trace is running, it stops first.
+    M7  When Trace has suggestions waiting, "Open Trace" says how many ("2 suggestions") so you
         know where to answer them.
     M8  "Settings…" opens the window on its Settings page (settings_model.py).
-    M6  "Open LMemM" is the first row and opens the window (window_model.py). A row that cannot
+    M6  "Open Trace" is the first row and opens the window (window_model.py). A row that cannot
         do its job yet is not shown (no "Open project page" until there is one).
 """
 
@@ -34,10 +34,10 @@ import rules
 RED_MARKS = {"screen_off", "mic_off"}                   # a permission that is off (R8)
 
 WORDS = {
-    "screen_off": ("Screen access is off", "LMemM cannot see what you work on."),
-    "restart": ("Screen access is on", "Restart LMemM to finish."),
-    "private": ("Private window", "LMemM is not reading it."),
-    "unwatched": ("Not watching this app", "You chose which apps LMemM can see."),
+    "screen_off": ("Screen access is off", "Trace cannot see what you work on."),
+    "restart": ("Screen access is on", "Restart Trace to finish."),
+    "private": ("Private window", "Trace is not reading it."),
+    "unwatched": ("Not watching this app", "You chose which apps Trace can see."),
     "mic_off": ("Mic is off", "Voice notes need the microphone. You can still type notes."),
 }
 
@@ -57,7 +57,7 @@ def status_words(status, watch_apps=()):
         return mark, view["title"], view["line"]
     if mark:
         return (mark,) + WORDS[mark]
-    return None, "LMemM is watching", watching_line(watch_apps)
+    return None, "Trace is watching", watching_line(watch_apps)
 
 
 def icon_spec(mark):
@@ -67,14 +67,14 @@ def icon_spec(mark):
     return {"badge": "red" if mark in RED_MARKS else "grey", "glyph": "pause" if mark == "paused" else None}
 
 
-QUIT = {"id": "quit", "title": "Quit LMemM", "key": "q"}
+QUIT = {"id": "quit", "title": "Quit Trace", "key": "q"}
 DIVIDER = {"id": "-"}
 PAUSE_PREFIX = "pause:"
 
 
 def pause_row(now):
-    """"Pause LMemM" with the pill's three choices underneath (rules.pause_options)."""
-    return {"id": "pause", "title": "Pause LMemM",
+    """"Pause Trace" with the pill's three choices underneath (rules.pause_options)."""
+    return {"id": "pause", "title": "Pause Trace",
             "children": [{"id": PAUSE_PREFIX + o["kind"], "title": o["title"], "detail": o["sub"]}
                          for o in rules.pause_options(now)]}
 
@@ -102,13 +102,13 @@ def rows_for(status, now, hotkey="⌃⌥N", assistant_hotkey="⌃⌥Space"):
     kind = status.get("paused")
     rows = []
     if not status.get("screen", True) and status.get("restart"):
-        rows += [{"id": "restart", "title": "Restart LMemM"}, DIVIDER]
+        rows += [{"id": "restart", "title": "Restart Trace"}, DIVIDER]
     waiting = status.get("suggestions", 0)
-    rows += [{"id": "open", "title": "Open LMemM", **({"detail": f"{waiting} suggestion{'s' * (waiting != 1)}"} if waiting else {})},
+    rows += [{"id": "open", "title": "Open Trace", **({"detail": f"{waiting} suggestion{'s' * (waiting != 1)}"} if waiting else {})},
              {"id": "ask_trace", "title": "Ask Trace", **({"detail": assistant_hotkey} if assistant_hotkey else {})},
              {"id": "add_note", "title": "Add a note", "detail": hotkey}, DIVIDER]
     if kind == "manual":
-        rows += [{"id": "resume", "title": "Resume LMemM"}, DIVIDER]
+        rows += [{"id": "resume", "title": "Resume Trace"}, DIVIDER]
     elif not kind:
         rows += [pause_row(now), DIVIDER]
     off = access_off(status)
@@ -129,16 +129,16 @@ def size_text(n):
 
 def setup_words():
     """(title, text) for the question before reopening setup."""
-    return ("Reopen setup?", "LMemM restarts to show setup again. Your memory and notes stay.")
+    return ("Reopen setup?", "Trace restarts to show setup again. Your memory and notes stay.")
 
 
 def delete_words(plan):
     """(title, text) for the question before deleting everything. plan is forget.plan()."""
     files = plan["files"]
-    return ("Delete everything LMemM has kept?",
+    return ("Delete everything Trace has kept?",
             f"This removes {files:,} file{'s' * (files != 1)} ({size_text(plan['bytes'])}) from this Mac: "
-            "what LMemM remembered, your notes and your setup. Your own files and apps are not touched. "
-            "LMemM restarts and asks you to set up again. This cannot be undone.")
+            "what Trace remembered, your notes and your setup. Your own files and apps are not touched. "
+            "Trace restarts and asks you to set up again. This cannot be undone.")
 
 
 def view(status, watch_apps=(), now=None, hotkey="⌃⌥N", assistant_hotkey="⌃⌥Space"):

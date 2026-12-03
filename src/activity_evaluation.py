@@ -1,4 +1,4 @@
-"""LMemM - how reliably does the activity inference find coherent Activities in LABELLED real data? (Step 2, PR 2D)
+"""Trace - how reliably does the activity inference find coherent Activities in LABELLED real data? (Step 2, PR 2D)
 
 Offline and read-only. Pure Python: no model, no judge, no network, no change to the inference. Labelled datasets go in, a
 reproducible JSON result and a short text summary come out.

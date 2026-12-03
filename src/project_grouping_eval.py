@@ -1,4 +1,4 @@
-"""LMemM - how good is a grouping of things into projects? Plain functions, no UI, all tested.
+"""Trace - how good is a grouping of things into projects? Plain functions, no UI, all tested.
 
 Step 0 of the auto-project plan (design/auto-project-creation-plan.md): before any rule or model
 groups things on its own, we need a way to tell whether a grouping is right. A *labelled day* is a
@@ -140,12 +140,12 @@ def summarise(runs):
 # ---------------------------------------------------------------- baselines to beat
 
 def baseline_app_labels(items):
-    """What LMemM does today when nothing is filed: notes.project_of() (app or title labels)."""
+    """What Trace does today when nothing is filed: notes.project_of() (app or title labels)."""
     return {iid: {notes.project_of(item)} for iid, item in items.items()}
 
 
 def baseline_recent(items, k=4):
-    """What `lmemm.py suggest` does today with no ids: the k most recently seen things as one group."""
+    """What `trace_cli.py suggest` does today with no ids: the k most recently seen things as one group."""
     latest = sorted(items.values(), key=lambda i: i.get("last_seen") or "", reverse=True)[:k]
     chosen = {i["id"] for i in latest}
     return {iid: ({"recent"} if iid in chosen else set()) for iid in items}

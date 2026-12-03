@@ -1,9 +1,9 @@
-"""LMemM - delete everything it has kept. Backs `lmemm.py delete-all`, the promise on the setup
+"""Trace - delete everything it has kept. Backs `trace_cli.py delete-all`, the promise on the setup
 screens: "Delete it any time."
 
-It removes what is inside LMemM's own data directory (screenshots, memory, sessions, the setup
-record) and nothing outside it. It refuses while LMemM is running, and refuses a data directory
-that is not clearly LMemM's own (the root, a home folder, or one that does not exist yet).
+It removes what is inside Trace's own data directory (screenshots, memory, sessions, the setup
+record) and nothing outside it. It refuses while Trace is running, and refuses a data directory
+that is not clearly Trace's own (the root, a home folder, or one that does not exist yet).
 """
 
 import os
@@ -22,7 +22,7 @@ def _safe(data_dir):
 def plan(data_dir):
     """What delete-all would remove: {"files": n, "bytes": n, "entries": [top-level names]}."""
     if not _safe(data_dir):
-        raise ValueError(f"not a LMemM data directory: {data_dir}")
+        raise ValueError(f"not a Trace data directory: {data_dir}")
     files = size = 0
     for root, _dirs, names in os.walk(data_dir):
         for name in names:
@@ -36,9 +36,9 @@ def plan(data_dir):
 
 def delete_all(data_dir, running_pid=None):
     """Remove everything inside the data directory (the directory itself stays). Returns the
-    plan that was carried out. ValueError if LMemM is running or the directory is not safe."""
+    plan that was carried out. ValueError if Trace is running or the directory is not safe."""
     if running_pid:
-        raise ValueError(f"LMemM is running (pid {running_pid}). Stop it first: ./run.sh stop, or Ctrl-C.")
+        raise ValueError(f"Trace is running (pid {running_pid}). Stop it first: ./run.sh stop, or Ctrl-C.")
     done = plan(data_dir)
     for name in done["entries"]:
         path = os.path.join(data_dir, name)

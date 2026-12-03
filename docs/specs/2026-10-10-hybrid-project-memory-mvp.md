@@ -26,7 +26,7 @@ the deadline. The current native abort guard requires a successful live retest.
 ## 2. What exists and what changes
 
 Reuse semantic_memory/ for evidence, canonical identity, episodes, extraction,
-retention and citations; extensions/lmemm-source/ for visible-source intake; and
+retention and citations; extensions/trace-source/ for visible-source intake; and
 src/window.py + page_model.py for native navigation. Normal JSON notes/projects
 and the experimental SQLite store currently operate separately. There is no
 embedding index or MCP service. The current local extractor has not passed general

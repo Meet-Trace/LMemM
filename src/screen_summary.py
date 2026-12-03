@@ -1,7 +1,7 @@
 """AI summaries of a window's on-screen text: a short title and a one-sentence summary of what the person was doing.
 
 The narrator (config.FINDER_NARRATOR, the same small model the project finder uses, through your own
-Ollama) reads what LMemM stored for a window and writes two short lines. They replace the raw text on
+Ollama) reads what Trace stored for a window and writes two short lines. They replace the raw text on
 the thing page (the raw text stays one tap away in the viewer). Nothing here decides anything about
 projects: the lines are only shown.
 
@@ -40,7 +40,7 @@ NOTES_SHOWN, NOTE_CHARS = 3, 140
 
 
 def readable(item):
-    """Whether LMemM stored any text for this window (beyond its app and title)."""
+    """Whether Trace stored any text for this window (beyond its app and title)."""
     texts = graph._texts(item)
     return any(texts[f] for f in ("typed", "received", "notes", "read", "screen"))
 

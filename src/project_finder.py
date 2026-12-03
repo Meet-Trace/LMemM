@@ -1,4 +1,4 @@
-"""LMemM - project finder: notice projects in what you already did, and only ever suggest them.
+"""Trace - project finder: notice projects in what you already did, and only ever suggest them.
 
 The tracker calls `propose` now and then while you are idle. It runs the assign method
 (project_reasoner_assign.py) over the things you used recently and turns what it finds into the
@@ -47,7 +47,7 @@ MAX_WAITING = 3
 SHELVE_AFTER_DAYS = 3      # unanswered this long: set aside to make room (H7)
 SHELF_REST_DAYS = 7        # set aside this long: offered again when there is room
 LOG_NAME = "grouping_log.jsonl"
-OWN_APPS = {"LMemM", "python3", "Python", "UserNotificationCenter"}   # LMemM's own windows are not your work
+OWN_APPS = {"Trace", "python3", "Python", "UserNotificationCenter"}   # Trace's own windows are not your work
 SKIP_FIELDS = {"screenshot", "project", "project_id", "also_in", "not_in", "declined_projects", "label", "label_status"}
 
 
@@ -77,7 +77,7 @@ def _keys(item):
 
 
 def _spelling(key, items, ids):
-    """How you write it ("180DC", "LMemM"), from the things themselves."""
+    """How you write it ("180DC", "Trace"), from the things themselves."""
     pattern = re.compile(r"(?<![\w])" + re.escape(key) + r"(?![\w])", re.IGNORECASE)
     seen = Counter(m.group(0) for i in ids for m in pattern.finditer(json.dumps(items[i], ensure_ascii=False)))
     best = [w for w, _ in seen.most_common() if w != w.lower()] or [w for w, _ in seen.most_common()]
@@ -119,7 +119,7 @@ def plan(reg, items, groups, keys_of=None):
             why = f"Used together in {g['tasks']} separate sittings"
             out.append((g["tasks"] * 2 + len(ids), "project", (name, ids, why)))
     # two groups the method kept apart but that carry the same name are offered as one project: you can
-    # still split it, and two cards called "LMemM" would only confuse
+    # still split it, and two cards called "Trace" would only confuse
     merged, at = [], {}
     for strength, kind, (target, ids, why) in sorted(out, key=lambda x: -x[0]):
         key = (kind, projects.key(target) if kind == "project" else target)

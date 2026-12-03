@@ -9,7 +9,7 @@ Normal startup watches screens without starting an input listener. To enable the
 first collector:
 
 ```bash
-python3 lmemm.py --input-events --input-app com.microsoft.VSCode
+python3 trace_cli.py --input-events --input-app com.microsoft.VSCode
 # Optional: --input-retention-hours 4
 ```
 
@@ -23,10 +23,10 @@ older before-image (with its age), a settled after-image, and the memory item
 resolved by OCR. Keyboard activity alone is not proof of authored text or intent.
 
 ```bash
-python3 lmemm.py status
-python3 lmemm.py memory 20 --events --content
-python3 lmemm.py pause
-python3 lmemm.py resume
+python3 trace_cli.py status
+python3 trace_cli.py memory 20 --events --content
+python3 trace_cli.py pause
+python3 trace_cli.py resume
 ```
 
 Pause stops screenshot capture too and cancels an open note panel. Commands
@@ -97,8 +97,8 @@ stronger capture controls and encryption remain work to do.
 Stop tracking, then inspect the plan before deleting:
 
 ```bash
-python3 lmemm.py delete-session SESSION --dry-run
-python3 lmemm.py delete-session SESSION --confirm SESSION
+python3 trace_cli.py delete-session SESSION --dry-run
+python3 trace_cli.py delete-session SESSION --confirm SESSION
 ```
 
 The confirmation must match the exact session ID. Deletion rebuilds shared items

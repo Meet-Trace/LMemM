@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LMemM - screenshot -> on-screen objects.
+Trace - screenshot -> on-screen objects.
 
 Resolves one screenshot into a structured list of what's on screen: tabs, address
 bar, bookmarks, sidebar items, buttons, inputs, headings, text, panels - each with

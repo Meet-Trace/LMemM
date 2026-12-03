@@ -1,4 +1,4 @@
-"""LMemM - changing projects from the window, as plain functions. No UI, all tested.
+"""Trace - changing projects from the window, as plain functions. No UI, all tested.
 
 The window offers a handful of actions on the project tree: make, rename, move, archive,
 bring back, merge, delete. Each is one function in projects.py; this file adds what the window
@@ -140,7 +140,7 @@ def plan(reg, items, action, pid, target=None):
         subs = len(gone) - 1
         extra = f" and its {subs:,} sub-project{'s' * (subs != 1)}" if subs else ""
         return {"title": f"Delete “{_name(reg, pid)}”{extra}?",
-                "text": f"Your {things:,} thing{'s' * (things != 1)} in {'them' if subs else 'it'} stay in LMemM, "
+                "text": f"Your {things:,} thing{'s' * (things != 1)} in {'them' if subs else 'it'} stay in Trace, "
                         "without a project. Nothing you wrote is lost. You can undo this.",
                 "button": "Delete"}
     raise ValueError("That does not need a question first.")

@@ -1,8 +1,8 @@
 """Put the taught judge into Ollama, so the app's project finder can use it.
 
-    python3 scripts/install_judge.py --adapter ~/LMemM-shadow-scratch/judge_v3 \\
-        --convert-script ~/LMemM-shadow-scratch/llamacpp-v0.9.0-src/x/convert_hf_to_gguf.py \\
-        --python ~/LMemM-shadow-scratch/gguf-venv/bin/python --name lmemm-judge-cpu
+    python3 scripts/install_judge.py --adapter ~/Trace-shadow-scratch/judge_v3 \\
+        --convert-script ~/Trace-shadow-scratch/llamacpp-v0.9.0-src/x/convert_hf_to_gguf.py \\
+        --python ~/Trace-shadow-scratch/gguf-venv/bin/python --name lmemm-judge-cpu
 
 What it does (about a minute on an M2; it needs mlx-lm in this Python, and writes only into --work and
 Ollama's own model store):
@@ -55,7 +55,7 @@ def main(argv=None):
     p.add_argument("--convert-script", type=Path, default=None,
                    help="llama.cpp's convert_hf_to_gguf.py: import a Q8_0 GGUF so Ollama runs the judge on the CPU")
     p.add_argument("--python", default=sys.executable, help="the Python that runs --convert-script")
-    p.add_argument("--work", type=Path, default=Path.home() / "LMemM-shadow-scratch" / "judge_fused",
+    p.add_argument("--work", type=Path, default=Path.home() / "Trace-shadow-scratch" / "judge_fused",
                    help="where the fused model is written before the import")
     p.add_argument("--url", default="http://127.0.0.1:11434")
     p.add_argument("--force", action="store_true", help="replace the model if Ollama already has it")

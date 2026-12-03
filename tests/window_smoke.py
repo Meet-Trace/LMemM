@@ -182,7 +182,7 @@ for memory_status in ('Disabled','Ready','Processing','Paused','Needs attention'
     step('Memory '+memory_status,render)
 # Settings page, install notices, source view, preview.
 rich={'decisions':[{'statement':'We decided X because Y.','at':'2026-10-11T08:00:00+00:00','citations':['c2']}],'open_tasks':[{'statement':'TODO: z','at':'2026-10-01T08:00:00+00:00','citations':['c3']}],
-      'primary':[{'text':'hit','at':'2026-10-12T08:38:03+00:00','citation_id':'c1','locator':'/synthetic/repo/.lmemm-project-notes/native-3131876c15f4e10d0127af062170c0a1.md','origin_type':'user_note'}]}
+      'primary':[{'text':'hit','at':'2026-10-12T08:38:03+00:00','citation_id':'c1','locator':'/synthetic/repo/.trace-project-notes/native-3131876c15f4e10d0127af062170c0a1.md','origin_type':'user_note'}]}
 binding={'workspace_root':'/synthetic/repo','active':True,'project_id':'p1'}
 for label,notice,source in (('rich page',None,None),('page with notice',('VS Code could not install the extension: x',True,'install_extension'),None),
                             ('source view',None,{'text':'snap','locator':'/a/b.md','at':'2026-10-12T08:38:03+00:00','citation_id':'c1','can_open_file':True,'origin_type':'user_note','truncated':False})):
@@ -191,7 +191,7 @@ for label,notice,source in (('rich page',None,None),('page with notice',('VS Cod
     w.memory_view=lambda pid,v=snapshot:v
     step('Memory '+label,render)
 state['source']=None
-for label,notice,preview in (('settings',None,None),('settings with notice',('Installed. Quit VS Code.',False,'install_extension'),None),('settings with preview',None,{'proposed':True,'x':1}),('settings with Codex connected',None,{'connection':{'grant_id':'g','command':'codex mcp add lmemm_memory -- python adapter --config /p/g.json'}})):
+for label,notice,preview in (('settings',None,None),('settings with notice',('Installed. Quit VS Code.',False,'install_extension'),None),('settings with preview',None,{'proposed':True,'x':1}),('settings with Codex connected',None,{'connection':{'grant_id':'g','command':'codex mcp add trace_memory -- python adapter --config /p/g.json'}})):
     state['preview']=preview
     snapshot=memory_view(state,binding,{'state':'Paused','model_state':'available'},rich);snapshot['notice']=notice
     w.memory_view=lambda pid,v=snapshot:v

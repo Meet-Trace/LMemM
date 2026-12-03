@@ -1,4 +1,4 @@
-"""LMemM - everything that talks to macOS: the front window, browser tab, displays,
+"""Trace - everything that talks to macOS: the front window, browser tab, displays,
 screenshots, input counters, pointer, workspace notifications.
 
 All cheap: the front window is one CGWindowList call (~0.2 ms); browser URLs come
@@ -259,7 +259,7 @@ def grab_with_screencapture(display, window_id=None):
     if not window_id:
         return None
     import Quartz
-    path = os.path.join(tempfile.mkdtemp(prefix="lmemm-"), "frame.png")
+    path = os.path.join(tempfile.mkdtemp(prefix="trace-"), "frame.png")
     try:
         subprocess.run(["screencapture", "-x", "-o", "-t", "png", "-l", str(window_id), path], check=False)
         if not os.path.exists(path):

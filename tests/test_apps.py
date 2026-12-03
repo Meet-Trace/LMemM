@@ -1,4 +1,4 @@
-"""Which apps LMemM may look at (apps.py): the rule, the clean-up, and the installed-app scan."""
+"""Which apps Trace may look at (apps.py): the rule, the clean-up, and the installed-app scan."""
 
 import os
 import plistlib
@@ -78,7 +78,7 @@ class InstalledTests(unittest.TestCase):
             self.make(root, "NoName.app", CFBundleIdentifier="com.example.noname")
             self.make(root, "Agent.app", CFBundleIdentifier="com.example.agent", LSUIElement=True)
             self.make(root, "Daemon.app", CFBundleIdentifier="com.example.daemon", LSBackgroundOnly=True)
-            self.make(root, "Listen.app", CFBundleIdentifier="com.lmemm.listen", CFBundleName="LMemM Listen")
+            self.make(root, "Listen.app", CFBundleIdentifier="com.lmemm.listen", CFBundleName="Trace Listen")
             self.make(root, "Broken.app")                                  # no Info.plist
             self.make(root, "NoId.app", CFBundleName="No id")
             with open(os.path.join(root, "notes.txt"), "w") as fh:

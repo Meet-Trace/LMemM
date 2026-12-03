@@ -23,6 +23,6 @@ class BrowserInstallTests(unittest.TestCase):
 
     def test_symlink_private_host_directory_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);base=root/'Library/Application Support/LMemM'
+            root=Path(tmp);base=root/'Library/Application Support/Trace'
             base.parent.mkdir(parents=True);other=root/'other';other.mkdir();base.symlink_to(other)
             with self.assertRaises(ValueError):install_browser_host(root,root/'semantic',command=['/bin/echo'])

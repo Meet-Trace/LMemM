@@ -16,7 +16,7 @@ import config
 import macos
 import notes
 import store as memstore
-import lmemm
+import trace_cli
 import tracker
 import resolver
 from test_content import observation
@@ -152,7 +152,7 @@ class DictationIntegrationTests(unittest.TestCase):
             {"from": "09:00:00", "seconds": 10, "app": old["app"], "doing": old["doing"]}]}))
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            lmemm.show_memory(1, show_content=True)
+            trace_cli.show_memory(1, show_content=True)
         self.assertIn("Next: test migration.", output.getvalue())
         self.assertIn("Observed source text", output.getvalue())
         self.assertIn("10s", output.getvalue())
@@ -161,7 +161,7 @@ class DictationIntegrationTests(unittest.TestCase):
 class ListenerCleanupTests(unittest.TestCase):
     def test_stop_removes_transcript_errors_and_cancelled_note_files(self):
         with tempfile.TemporaryDirectory() as root:
-            directory = Path(root) / "lmemm-test"
+            directory = Path(root) / "trace-test"
             directory.mkdir()
             out = directory / "transcript.txt"
             out.write_text("private draft")

@@ -24,13 +24,13 @@ early-access candidate, not approval for public distribution.
   SDK three-tool handshake/context, permission probe and owned-service shutdown.
   AnyIO dynamic-backend packaging failure was reproduced and fixed.
 
-Standalone verifier: `scripts/verify_standalone_memory.py --app dist/LMemM.app
+Standalone verifier: `scripts/verify_standalone_memory.py --app dist/Trace.app
 --output REPORT.json [--model-cache PATH]`. Uses synthetic evidence and a copied
 model cache; no personal text or hosted AI. Native renderer:
 `scripts/memory_ui_smoke.py --output OUTPUT_DIRECTORY`.
 
-Native screenshots: `/tmp/lmemm-launch-one-final-ui`. Real browser artifacts:
-`/tmp/lmemm-launch-one-browser/artifacts/page-save.png`. These local temporary
+Native screenshots: `/tmp/trace-launch-one-final-ui`. Real browser artifacts:
+`/tmp/trace-launch-one-browser/artifacts/page-save.png`. These local temporary
 artifacts are not a recording of the user's desktop or a published demo.
 
 ## Final review

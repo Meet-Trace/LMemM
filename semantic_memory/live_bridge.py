@@ -98,15 +98,15 @@ class Bridge:
                 if m['kind']=='heartbeat' and m.get('focused') is False:
                     self.last.pop(client,None);return None
             if focus is None:return None
-            if m['kind'] in ('snapshot','note') and not getattr(focus,'element',True):return self._no('VS Code does not say which element has focus, so LMemM will not read text.')      # a window is known, its focused element is not: never read text
+            if m['kind'] in ('snapshot','note') and not getattr(focus,'element',True):return self._no('VS Code does not say which element has focus, so Trace will not read text.')      # a window is known, its focused element is not: never read text
             if m['kind']=='connect':
-                if not re.search(r'(?<![a-f0-9])'+re.escape('LMemM '+client)+r'(?![a-f0-9])',focus.title): return None
+                if not any(re.search(r'(?<![a-f0-9])'+re.escape(label+client)+r'(?![a-f0-9])',focus.title) for label in ('Trace ','LMemM ')): return None
                 if old and (old['window']!=focus.window or old['pid']!=focus.pid): return None
                 if m.get('focused') is not True or len(self.clients)>=8 and not old: return None
                 self.clients[client]=dict(seq=seq,at=at,window=focus.window,pid=focus.pid,focused=True)
                 write_private_json(self.directory/'acks'/(client+'.json'),dict(session=self.session,window=focus.window,seq=seq))
                 return None
-            if not old or m.get('window')!=old['window'] or focus.window!=old['window'] or focus.pid!=old['pid']: return self._no('The VS Code window is not the one LMemM verified. Press Connect again.')
+            if not old or m.get('window')!=old['window'] or focus.window!=old['window'] or focus.pid!=old['pid']: return self._no('The VS Code window is not the one Trace verified. Press Connect again.')
             old.update(seq=seq,at=at,focused=m.get('focused') is True)
             if not old['focused']: self.last.pop(client,None); return None
             if sum(c['focused'] and self.clock()-c['at']<=2 and c['window']==focus.window for c in self.clients.values())!=1: return self._no('More than one VS Code connection is active. Reload VS Code and connect once.')
@@ -114,10 +114,10 @@ class Bridge:
             if m['kind'] not in ('snapshot','note'): return None
             raw=Path(unquote(urlsplit(m['document']).path))
             root=local_path(m['workspace']); doc=local_path(m['document'])
-            if raw != doc: return self._no('This file is reached through a link, which LMemM does not follow.')
+            if raw != doc: return self._no('This file is reached through a link, which Trace does not follow.')
             if root not in self.roots or not doc.is_file(): return self._no('This file is outside the folder you gave Memory.')
             relative=doc.relative_to(root)
-            if any(part.startswith('.') or part.lower() in EXCLUDED for part in relative.parts): return self._no('This file is in a folder LMemM never reads (hidden, node_modules, build, dist and similar).')
+            if any(part.startswith('.') or part.lower() in EXCLUDED for part in relative.parts): return self._no('This file is in a folder Trace never reads (hidden, node_modules, build, dist and similar).')
             if doc.suffix.lower() in ('.pem','.key','.p12','.pfx'): return self._no('Key files are never read.')
             spans=m['spans']
             if not isinstance(spans,list) or not 1<=len(spans)<=4: return None

@@ -21,7 +21,7 @@ behaviour lost, then add the next feature on top.
 
 1. Behaviour-preserving restructure into single-purpose modules (§3).
 2. One configuration surface (`config.py`): tunables, privacy lists, data paths.
-3. One CLI shape (`lmemm.py <command>`), every command documented in one place.
+3. One CLI shape (`trace_cli.py <command>`), every command documented in one place.
 4. Notes become **pending edits**: they resurface when you reopen the thing, and a
    **project view** lists everything still open (§4).
 5. Docs: one README for using it, one ARCHITECTURE for building on it; the
@@ -49,10 +49,10 @@ behaviour lost, then add the next feature on top.
 | `tracker.py` | Orchestration only: schedule captures, run the resolver thread, keep the timeline, apply controls |
 | `dictation.py` + `native/listen/` | ⌃⌥N hotkey, note window, on-device speech helper |
 | `input_events.py`, `input_monitor.py`, `input_store.py` | Opt-in input timeline, privacy gate, provenance/deletion |
-| `lmemm.py` | CLI |
+| `trace_cli.py` | CLI |
 
-Dependency direction: `lmemm → tracker → {identity, notes, store, activity, understand,
-resolver, memory_content, macos, input_*} → config`. Nothing imports `tracker` or `lmemm`.
+Dependency direction: `trace → tracker → {identity, notes, store, activity, understand,
+resolver, memory_content, macos, input_*} → config`. Nothing imports `tracker` or `trace`.
 
 Removed: `logger.py`, `peek.py` and the `peek` command (step-1 fixed-interval logger,
 superseded by the tracker; history is in git).
@@ -60,7 +60,7 @@ superseded by the tracker; history is in git).
 ## 4. Feature: pending edits
 
 **User story.** While working on something (a doc, an email, a file, a chat) I press ⌃⌥N
-and say "add a pricing section". Later, when I open that doc again, LMemM reminds me.
+and say "add a pricing section". Later, when I open that doc again, Trace reminds me.
 At any time I can see every open edit, grouped by project, and tick them off.
 
 **Model.** Every note on an item is a pending edit until marked done.
@@ -79,16 +79,16 @@ At any time I can see every open edit, grouped by project, and tick them off.
   email draft/email → `Email`; chat → `Chats`; web page → its site; anything else → the app.
 
 **Resurface on reopen.** When a new visit to an item starts (not a continuation of the
-current one) and it has open notes, LMemM shows a macOS notification
+current one) and it has open notes, Trace shows a macOS notification
 ("2 pending edits on Q3 plan · add a pricing section") and a terminal line, and records
 it on the timeline. At most once per item per `RESURFACE_COOLDOWN` (10 min); never for
 the visit during which the note was written; never while paused.
 
-**Project view.** `lmemm.py notes` prints open edits grouped project → item, newest first,
+**Project view.** `trace_cli.py notes` prints open edits grouped project → item, newest first,
 with each note's id and age. `--all` includes done ones. A readable `data/memory/pending.json`
 is rewritten on every save, so the view also exists as a file.
 
-**Marking done.** `lmemm.py notes done <id>…` / `notes reopen <id>…`. If the tracker is
+**Marking done.** `trace_cli.py notes done <id>…` / `notes reopen <id>…`. If the tracker is
 running, the change is sent through the existing PID-scoped control file and applied under
 the memory lock; otherwise it is applied to `.index.json` directly.
 

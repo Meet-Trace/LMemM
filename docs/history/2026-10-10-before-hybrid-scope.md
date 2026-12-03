@@ -1,4 +1,4 @@
-# LMemM — current context
+# Trace — current context
 
 Updated 2026-10-10, America/New_York. Historical context and handover are in
 `docs/history/`. This file records current decisions and verification limits.
@@ -44,8 +44,8 @@ test now supplies confirmed foreground metadata required by the new pill contrac
 - Worktree/branch: `.worktrees/semantic-project-memory`, `feat/semantic-project-memory`.
 - Integrated all four new Aditya main commits through `e5cd6ed`: lighter capture,
   cost-control docs, rule-based context export, consolidated memory and CLI menu.
-- Normal tracker and semantic VS Code pilot remain separate flows. `lmemm.py` now
-  opens the menu; `lmemm.py start` starts capture. Normal storage uses schema-3
+- Normal tracker and semantic VS Code pilot remain separate flows. `trace_cli.py` now
+  opens the menu; `trace_cli.py start` starts capture. Normal storage uses schema-3
   `memory.json` with readable things and internal items, not `.index.json`/`pending.json`.
 - Live one-project semantic test passes capture, exclusion canary, saved notes,
   bounded recovery, a supported SQLite decision/reason, an open restart-test task
@@ -216,11 +216,11 @@ not proof of a shared project.
 ## Useful commands
 
 ```bash
-.venv/bin/python lmemm.py --input-events --input-app com.microsoft.VSCode
-.venv/bin/python lmemm.py notes
-.venv/bin/python lmemm.py notes done NOTE_ID
-.venv/bin/python lmemm.py notes reopen NOTE_ID
-.venv/bin/python lmemm.py memory 100 --events --content
+.venv/bin/python trace_cli.py --input-events --input-app com.microsoft.VSCode
+.venv/bin/python trace_cli.py notes
+.venv/bin/python trace_cli.py notes done NOTE_ID
+.venv/bin/python trace_cli.py notes reopen NOTE_ID
+.venv/bin/python trace_cli.py memory 100 --events --content
 PYTHON=.venv/bin/python ./scripts/test.sh -v
 ```
 
@@ -284,7 +284,7 @@ Extension-pause follow-up: accepted sources are 25 (one above the previous 24); 
 
 Resume live follow-up: reconnect/re-verification succeeded and accepted sources increased 25→47, with fresh README.md snapshots through 23:14:00.880 UTC. Live resumed intake is confirmed for this approved project. Model mode remains evidence-only; semantic usefulness, exclusion/second-project/deletion tests and performance remain open.
 
-Saved-canary exclusion live check: .env on disk contained exact LMEMM_EXCLUSION_TEST_ONLY marker after save; zero matches in retained blobs/FTS/claim statements/reasons and zero .env artifact records. Exclusion passed for this file/root; broader app/browser/privacy cases remain unverified.
+Saved-canary exclusion live check: .env on disk contained exact TRACE_EXCLUSION_TEST_ONLY marker after save; zero matches in retained blobs/FTS/claim statements/reasons and zero .env artifact records. Exclusion passed for this file/root; broader app/browser/privacy cases remain unverified.
 
 Experimental-model live checkpoint: model-enabled run accepted five additional snapshots (48→53) and completed one extraction job on its first attempt. One grounded observation quote from README was persisted and resolves to retained evidence. No user_note sources, decisions or open tasks were retained. This confirms the local model→validated claim→recall plumbing, not meaningful project-handoff understanding. The intended combined decision/TODO note is absent, so note delivery/task extraction QA remains open. The observation is document content, not proof the user performed the described work in this session.
 

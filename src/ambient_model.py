@@ -1,4 +1,4 @@
-"""LMemM - the living ambient canvas, the parts that need no AppKit: where the artwork files are, how a picture
+"""Trace - the living ambient canvas, the parts that need no AppKit: where the artwork files are, how a picture
 is cropped to the window, and the slow light fields laid over each period's artwork.
 
 The artwork is four supplied pictures (config.AMBIENT_ART_DIR: morning, afternoon, evening, night). They are

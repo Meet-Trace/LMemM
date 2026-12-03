@@ -1,4 +1,4 @@
-# LMemM — current context
+# Trace — current context
 
 Updated 2026-10-11. Active work is now on **local `main`**, explicitly authorized by the user. `origin/main` was fetched at `42d7f0e`, which is included. No push was made. The old feature worktree is retained as a checkpoint, not the active implementation workspace. Root `context.md` is preserved untracked; the named `preserve user context before memory MVP main integration` stash is also retained. Do not stage that file, read/stage the worktree `.env` canary, or replay the stash blindly.
 
@@ -34,7 +34,7 @@ Use the root checkout now:
 
 ```sh
 cd /Users/divyaanshseth/Documents/LMemM/LMemM
-.venv/bin/python lmemm.py start
+.venv/bin/python trace_cli.py start
 ```
 
 Do not start a second tracker if the user's terminal is already running one. Open a project → Memory → Enable Memory. Setup, extension connection, agent disclosure and test steps are in the [runbook](hybrid-memory-runbook.md). Automated tests did not enroll personal sources or leave a test service running.
@@ -46,7 +46,7 @@ The execution decisions and final findings are preserved in the linked review re
 The isolated manual session lives under ignored `data/memory-mvp-test-20261011/`.
 A setup-again action exposed in-place AppKit relaunch losing macOS registration;
 the pill survived but the menu-bar item stayed at `(0, 0)`. Tracker and permission
-restarts now spawn a fresh process, and `lmemm.py open` offers direct window access.
+restarts now spawn a fresh process, and `trace_cli.py open` offers direct window access.
 The local test launcher now honors CLI arguments and opens the window on startup.
 The affected session was saved and relaunched; native app registration and normal
 menu-bar placement were observed. Follow-up full suite: 811 tests passed. This

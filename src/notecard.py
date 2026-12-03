@@ -1,10 +1,10 @@
-"""LMemM - the note card. ⌃⌥N opens it just above the pill and it is already listening:
+"""Trace - the note card. ⌃⌥N opens it just above the pill and it is already listening:
 
     Note for  Pricing › Q3 plan                     ▍▍▍ Listening
     the words you say, as you say them (click in to edit)
     Return saves · Esc cancels
 
-Like the pill's cards it is a translucent panel that never activates LMemM, so the app you
+Like the pill's cards it is a translucent panel that never activates Trace, so the app you
 were in stays in front. It can still take the keyboard (to type or fix a word). This file only
 draws; dictation.NotePanel owns the speech and decides what Return and Esc do.
 """

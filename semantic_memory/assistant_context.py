@@ -102,6 +102,19 @@ def retrieve(store, backend, ctx, question, *, current_text=None, preferred_proj
             # from different projects are not comparable relevance probabilities.
             for rank,hit in enumerate(result.primary):
                 candidates.append((rank,pid,hit))
+            # Retained titles include the authorized Project's display name.
+            # A project question need not repeat a word in the source body.
+            from .search import JOINS,scope_filter,hit
+            wanted=frozenset(re.findall(r'\w+',query.casefold()))
+            patterns=['%'+word.replace('_','\\_')+'%' for word in sorted(wanted)]
+            with store.lock:
+                where,args=scope_filter(store,ctx,Query(pid,query))
+                title_match=' OR '.join("sd.title LIKE ? ESCAPE '\\'" for _ in patterns)
+                rows=store.connection.execute('SELECT c.*,s.artifact_id,a.locator,s.at,s.origin_type,o.truncated,sd.title AS source_title FROM memory_chunks c '+JOINS+
+                    ' JOIN source_details sd ON sd.source_id=s.id WHERE '+where+' AND ('+title_match+') ORDER BY s.at DESC,c.id LIMIT 50',[*args,*patterns]).fetchall()
+                for rank,row in enumerate(rows):
+                    if wanted.intersection(re.findall(r'\w+',row['source_title'].casefold())):
+                        candidates.append((rank,pid,hit(row)))
     evidence=[];seen=set();resolved=[]
     with store.lock:
         if _projects(store,ctx)!=pids or revision(store.connection)!=policy:raise ValueError('unavailable')
@@ -130,6 +143,8 @@ def retrieve(store, backend, ctx, question, *, current_text=None, preferred_proj
 def serialize(store, ctx, result):
     """Final local output fence. Reject stale packets, then drop whole hits to fit."""
     if not isinstance(result,AssistantContext):raise ValueError('Invalid assistant result')
+    journal=getattr(store,'journal_sources',None)
+    if journal:journal.sync()
     with store.lock:
         if revision(store.connection)!=result.policy_revision or _projects(store,ctx)!=result.project_ids:
             raise ValueError('unavailable')

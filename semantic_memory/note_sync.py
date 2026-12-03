@@ -39,7 +39,10 @@ class NativeNoteMirror:
     def sync_fences(self):
         # Observation and fencing share the same lock as journal consumption.
         # A reader must never reinstall a fence for an already consumed marker.
-        with self.store.lock:return self._sync_fences_locked()
+        with self.store.lock:
+            journal=getattr(self.service,'journal_sources',None)
+            if journal:journal.sync()
+            return self._sync_fences_locked()
 
     def _sync_fences_locked(self):
         path=self.directory/'native-notes.pending.json'

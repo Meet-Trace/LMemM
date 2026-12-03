@@ -78,6 +78,10 @@ class MemoryService:
             self.native_notes=NativeNoteMirror(self)
             self.native_notes.publish_bindings()
             self.native_notes.sync_fences()
+            from .journal_sources import JournalSources
+            self.journal_sources=JournalSources(self)
+            self.store.journal_sources=self.journal_sources
+            self.journal_sources.sync()
             from .answer_runtime import AnswerRuntime
             self.answers=AnswerRuntime(self,answer_provider_factory)
             model_path=self.directory/'model.json'
@@ -160,7 +164,7 @@ class MemoryService:
                 return result
         handlers={'answer_provider_status':self.answer_provider_status,'set_answer_provider':self.set_answer_provider,
                   'start_assistant_answer':self.start_assistant_answer,'get_assistant_answer':self.get_assistant_answer,
-                  'cancel_assistant_answer':self.cancel_assistant_answer,'save_assistant_answer_excerpt':self.save_assistant_answer_excerpt,'prepare_assistant_answer':self.prepare_assistant_answer,'get_assistant_context':self.get_assistant_context,'enroll':self.enroll,'bindings':self.bindings,'status':self.status,'pause':self.pause,'resume':self.resume,
+                  'cancel_assistant_answer':self.cancel_assistant_answer,'save_assistant_answer_excerpt':self.save_assistant_answer_excerpt,'prepare_assistant_answer':self.prepare_assistant_answer,'get_assistant_context':self.get_assistant_context,'preview_journal_sources':self.journal_sources.preview,'import_journal_sources':self.journal_sources.import_sources,'stop_journal_following':self.journal_sources.stop_following,'enroll':self.enroll,'bindings':self.bindings,'status':self.status,'pause':self.pause,'resume':self.resume,
                   'configure_model':self.configure_model,'connect_agent':self.connect_agent,'agent_connections':self.agent_connections,'revoke_agent':self.revoke_agent,'revoke_project':self.revoke_project,'begin_note_mutation':self.begin_note_mutation,'reconcile_notes':self.reconcile_notes,'recover_native_notes':self.recover_native_notes,'install_model':self.install_model,'install_extension':self.install_extension,'preview_agent_context':self.preview_agent_context,
                   'save_excerpt':self.save_excerpt,'move_saved_source':self.move_saved_source,'delete_saved_source':self.delete_saved_source,'record_claim':self.record_claim,'remove_relationship':self.remove_relationship,'set_task_state':self.set_task_state,'pair_browser':self.pair_browser,'revoke_browser':self.revoke_browser,'install_browser':self.install_browser,'delete_project_memory':self.delete_project_memory}
         handler=handlers.get(method)
@@ -503,6 +507,8 @@ class MemoryService:
             value['focus_blocker']=self.focus_reason
             value['capture_blocker']=getattr(self.bridge,'last_reject',None) if self.bridge else None
             value['browser_paired']=bool(self.capabilities.get('browsers'))
+            value['retained_sources']=c.execute('SELECT count(*) FROM sources').fetchone()[0]
+            value['journal_follow_project_ids']=[pid for pid,state in self.journal_sources.state['projects'].items() if state['follow']]
             return value
 
     def _sync_bridge(self):
@@ -533,6 +539,8 @@ class MemoryService:
         if self.closed:return
         if threading.current_thread() is not threading.main_thread():raise RuntimeError('Native intake must run on the main thread')
         self.native_notes.sync_pending()
+        if time.monotonic()-getattr(self,'journal_synced_at',0)>1:
+            self.journal_sources.sync();self.journal_synced_at=time.monotonic()
         if self.roots_dirty:self._sync_bridge()
         if self.bridge and not paused(self.store):
             focus=self.focus_provider()

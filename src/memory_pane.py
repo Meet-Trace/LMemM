@@ -66,7 +66,7 @@ class MemoryPane:
         if project!=self.project:self.project=project;self.composer=False;self.details=False;self.settings=False;self.confirm=None;self.status_open=False;self.note.setStringValue_('')
         binding=view.get('binding') or (retained if self.settings else None)
         if str(self.query.stringValue())!=view['query']:self.query.setStringValue_(view['query'])
-        hide=not binding or self.settings
+        hide=not binding or self.settings or bool(view.get('journal_preview'))
         self.query.setHidden_(hide);self.note.setHidden_(True)          # the note field is shown only while the composer is open
         y=8;self.bottom=None
         def panel(px,py,pw,ph,bar=None):
@@ -119,14 +119,36 @@ class MemoryPane:
             y=40;cx=x+w/2
             kit.tile(host,['brain','sparkles'],rgb(ACC),cx-32,y,64);y+=84
             kit.put_text(host,'Give this project a memory',x,y,w,22,700,align=kit.CENTER,height=30);y+=38
-            body='Save notes, decisions and browser sources for this project. A folder and VS Code are optional. Trace never scans your folders or imports history.'
+            body='Save notes, decisions and browser sources for this project. A folder and VS Code are optional. Trace never scans your folders. You can explicitly review and import retained work after enabling Memory.'
             bw=min(w,420);y+=kit.put_text(host,body,cx-bw/2,y,bw,14,400,kit.mute(),align=kit.CENTER)+20
             kit.button(host,'Enable Memory',cx-90,y,180,40,lambda:self.action('enroll',{}),kind='primary',size=15);y+=40
             if view.get('error'):y+=24;error_card(view['error'],y)
+        elif view.get('journal_preview'):
+            preview=view['journal_preview']
+            para('Review retained work',22,700)
+            para(preview.get('disclosure','Nothing is sent externally.'))
+            para('This creates searchable snapshots from text already retained in this Project. It does not read original files or screenshots. Original capture time is shown separately from import time.')
+            if view.get('error'):para(view['error'],13,500,kit.status_text('orange'))
+            for entry in preview['entries']:
+                para(entry['title'],15,600)
+                para(entry['app']+' · Captured '+entry['captured_at'],12)
+                if entry.get('url'):para(entry['url'],12)
+                para(entry['text'],14,400,kit.ink(),20)
+            if not preview['entries']:para('No additional retained text to import. You can still enable future permitted work.',14)
+            if preview.get('remaining'):para(str(preview['remaining'])+' more snapshots remain. Review another batch after importing this one.')
+            label='Include future permitted work: '+('On' if view.get('journal_future') else 'Off')
+            kit.button(host,label,x,y,min(w,340),36,lambda:self.action('toggle_journal_future'),kind='outline',size=13);y+=48
+            para('Future intake uses only captures admitted by your existing app/privacy controls, within this Project. Pause and exclusions still apply.',12)
+            kit.button(host,'Import shown context locally',x,y,min(w,260),38,lambda:self.action('import_journal_sources'),kind='primary',size=13);y+=48
+            kit.button(host,'Cancel',x,y,90,32,lambda:self.action('close_journal_preview'),kind='ghost',size=13);y+=44
         elif self.settings:self._settings(dict(view,binding=binding),x,w,kit,rgb,panel)
         else:
             if view.get('error'):error_card(view['error'],y)
             if view.get('notice'):para(view['notice'][0],13,500,kit.status_text('orange') if view['notice'][1] else kit.mute())
+            kit.button(host,'Review retained work…',x,y,min(w,210),32,lambda:self.action('preview_journal_sources'),kind='outline',size=13)
+            if view.get('journal_following') and w>=470:
+                kit.button(host,'Stop future intake',x+224,y,180,32,lambda:self.action('stop_journal_following'),kind='ghost',size=13)
+            y+=44
             field_box(self.query,y,left=46,height=48)                                  # search is the anchor of the page
             glyph=kit.icon('magnifyingglass',17,kit.mute(),(x+16,y+15,18,18))
             if glyph is not None:host.addSubview_(glyph)

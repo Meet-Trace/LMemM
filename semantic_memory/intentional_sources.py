@@ -11,7 +11,7 @@ from .grants import bump_revision
 NATIVE_APP = 'com.lmemm.intentional'
 BROWSER_APP = 'com.lmemm.browser'
 BROWSER_SCOPE = 'lmemm:explicit-browser-saves'
-KINDS = {'native_note','pasted_excerpt','browser_selection','browser_page'}
+KINDS = {'native_note','pasted_excerpt','browser_selection','browser_page','retained_work'}
 
 
 def _project(c, project_id):

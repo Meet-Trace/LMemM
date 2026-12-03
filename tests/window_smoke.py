@@ -5,7 +5,7 @@ import sys, types, traceback
 from unittest import mock
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "src"), HERE]
+sys.path[:0] = [os.path.abspath(os.path.join(HERE, "..")), os.path.join(HERE, "..", "src"), HERE]
 
 class Meta(type):
     def __getattr__(cls, name):
@@ -42,9 +42,15 @@ SIZE = types.SimpleNamespace(width=1080, height=720)
 fake_widget._Flipped.frame = lambda self: types.SimpleNamespace(size=SIZE)
 sys.modules["widget"] = fake_widget
 kit = types.ModuleType("setup_kit")
-for n in ("put_text","tile","button","text_width","text_height","ink","mute","accent","accent_text","status_text","card_background","faint","line","icon","first_symbol","note","chip","chip_width","font"):
+for n in ("put_text","tile","glyph","display","body","meta","button","text_width","text_height","warm","ink","mute","accent","accent_text","status_text","card_background","faint","line","icon","first_symbol","note","chip","chip_width","font"):
     setattr(kit, n, mock.MagicMock(return_value=20))
 kit._KitRule = type("_KitRule", (Base,), {"initWithFrame_": lambda self, *a: self})
+kit.button = mock.MagicMock(side_effect=lambda *a, **k: Base())
+kit.warm = mock.MagicMock()
+kit.surface = mock.MagicMock()
+kit._attributed = mock.MagicMock()
+kit._KitSurface = type("_KitSurface", (Base,), {"initWithFrame_fill_edge_radius_": lambda self, *a: self})
+kit._KitText = type("_KitText", (Base,), {"initWithText_size_weight_color_align_wrap_middle_": lambda self, *a: self})
 kit.LEFT, kit.RIGHT, kit.CENTER = 0, 2, 1
 kit.text_width = lambda *a, **k: 50
 kit.text_height = lambda *a, **k: 20

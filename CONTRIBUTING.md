@@ -14,6 +14,8 @@ Handles are confirmed. Both founders were shown as organization Owners in the su
 
 Start `feat/<short-name>` or `fix/<short-name>` from current main for new independent work. Preserve the existing assistant branch and its incremental commits; do not silently merge unrelated experiment/factory branches into it. Keep PRs small enough to review by feature or fix, with their tests. Use descriptive feature/fix commit messages following the existing history. Commit validated slices as they finish; do not manufacture micro-commits or rewrite history for cosmetic reasons.
 
+Each coherent development chunk gets its own PR. Keep independent changes on branches from current main; stack only real dependencies and link the previous/next PRs. Push validated feature and fix increments as they finish so reviewers can follow the actual development and test history. Preserve useful follow-up commits rather than squashing or manufacturing history for appearances.
+
 Policy: main accepts PRs only, no direct pushes, CI green before merge, and at least one owner approval. Cross-cutting changes require the other domain owner's review. Bridge changes need both founders' eyes; when an owner authors the PR, the other owner's approval is required. For outside authors, request both. Do not merge your own PR without the required review. No force-push to shared branches.
 
 CODEOWNERS requests owners but approval from any one matching owner can satisfy GitHub's code-owner setting. It cannot alone enforce both-person/domain expectations. Owners must configure protections and verify the required reviews. [GitHub's documented behavior](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).

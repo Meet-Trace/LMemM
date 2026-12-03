@@ -25,6 +25,7 @@ import csv
 import io
 import itertools
 import json
+import math
 import os
 from datetime import datetime
 
@@ -353,7 +354,7 @@ def ece(confidences, correct, bins=10):
         lo, hi = b / bins, (b + 1) / bins
         idx = [i for i, c in enumerate(confidences) if lo <= c < hi or (b == bins - 1 and c == 1.0)]
         if idx:
-            err += len(idx) / total * abs(sum(confidences[i] for i in idx) / len(idx) - sum(correct[i] for i in idx) / len(idx))
+            err += len(idx) / total * abs(math.fsum(confidences[i] for i in idx) / len(idx) - sum(correct[i] for i in idx) / len(idx))
     return err
 
 

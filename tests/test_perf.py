@@ -54,7 +54,8 @@ class FrameTests(unittest.TestCase):
     def test_isolated_window_capture_uses_only_requested_window(self):
         import Quartz
         image = self.synthetic_cg(400, 200)
-        with patch.object(Quartz, "CGWindowListCreateImage", return_value=image) as capture:
+        with patch.object(macos, "screen_recording_allowed", return_value=True), \
+             patch.object(Quartz, "CGWindowListCreateImage", return_value=image) as capture:
             frame = macos.grab(1, window_id=42)
         capture.assert_called_once_with(Quartz.CGRectNull, Quartz.kCGWindowListOptionIncludingWindow, 42,
                                         Quartz.kCGWindowImageNominalResolution | Quartz.kCGWindowImageBoundsIgnoreFraming)

@@ -219,9 +219,17 @@ def _frame_from_cg(cg):
     return Frame(Quartz.CGBitmapContextCreateImage(ctx), buf, w, h)
 
 
+def _capture_allowed():
+    """Never reach a prompt-producing capture API without a current grant."""
+    try:
+        return bool(screen_recording_allowed(request=False))
+    except Exception:
+        return False  # Unknown access fails closed, just like denied access.
+
+
 def grab(display, window_id=None):
     """Capture only the identified window, never other windows on its display."""
-    if not window_id:
+    if not window_id or not _capture_allowed():
         return None
     try:
         import Quartz
@@ -238,7 +246,7 @@ STRIP_MIN = 360         # points: a browser's tabs, address and bookmarks bars t
 
 def grab_strip(bounds, height, window_id=None):
     """An isolated window's top strip; never sample the desktop behind it."""
-    if not window_id:
+    if not window_id or not _capture_allowed():
         return None
     try:
         import Quartz
@@ -256,7 +264,7 @@ def grab_strip(bounds, height, window_id=None):
 def grab_with_screencapture(display, window_id=None):
     """Fallback if the in-process API is unavailable: the old subprocess route, still
     returned as an in-memory Frame (the temp file is deleted at once)."""
-    if not window_id:
+    if not window_id or not _capture_allowed():
         return None
     import Quartz
     path = os.path.join(tempfile.mkdtemp(prefix="trace-"), "frame.png")

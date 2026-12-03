@@ -7,6 +7,7 @@ import json,os,re,shutil,signal,subprocess,tempfile,time
 from pathlib import Path
 
 OUTPUT_LIMIT=1024*1024
+MIN_VERSION=(0,167,1)
 DISABLED=('shell_tool','unified_exec','apps','plugins','hooks','browser_use',
           'browser_use_external','computer_use','view_image','image_generation',
           'multi_agent','memories','skill_search')
@@ -14,15 +15,40 @@ DISABLED=('shell_tool','unified_exec','apps','plugins','hooks','browser_use',
 
 def find_codex():
     if os.environ.get('LMEMM_NO_CODEX'):return None
+    explicit=os.environ.get('LMEMM_CODEX_PATH')
+    if explicit:
+        path=Path(explicit)
+        return str(path) if path.is_absolute() and path.is_file() and os.access(path,os.X_OK) else None
     home=Path.home()
     paths=[os.environ.get('PATH',''),'/opt/homebrew/bin','/usr/local/bin',str(home/'.local/bin'),str(home/'.npm-global/bin')]
-    found=shutil.which('codex',path=os.pathsep.join(paths))
-    if found:return found
+    candidates=[]
+    for directory in paths:
+        found=shutil.which('codex',path=directory)
+        if found:candidates.append(Path(found))
+    # Finder has no shell/NVM setup. Prefer the installed native npm package,
+    # whose invocation does not need `node` or a shell startup file on PATH.
+    node_roots=sorted((home/'.nvm/versions/node').glob('*'),
+        key=lambda p:tuple(int(n) for n in re.findall(r'\d+',p.name)),reverse=True)[:8]
+    for root in [*node_roots,Path('/opt/homebrew'),Path('/usr/local')]:
+        package=root/'lib/node_modules/@openai/codex/node_modules/@openai'
+        candidates.extend(sorted(package.glob('codex-*/vendor/*/bin/codex')))
     for app in (Path('/Applications/ChatGPT.app'),Path('/Applications/Codex.app')):
         for inside in ('Contents/Resources/codex-cli/bin/codex','Contents/Resources/codex'):
-            path=app/inside
-            if path.is_file() and os.access(path,os.X_OK):return str(path)
-    return None
+            candidates.append(app/inside)
+    seen=set();first=None;deadline=time.monotonic()+8
+    for path in candidates[:32]:
+        if path in seen or not path.is_file() or not os.access(path,os.X_OK):continue
+        seen.add(path)
+        if first is None:first=str(path)
+        remaining=deadline-time.monotonic()
+        if remaining<=0:break
+        try:
+            version=subprocess.run([str(path),'--version'],capture_output=True,text=True,timeout=min(2,remaining))
+            match=re.search(r'codex-cli (\d+)\.(\d+)\.(\d+)',version.stdout)
+            if version.returncode==0 and match and tuple(map(int,match.groups()))>=MIN_VERSION:return str(path)
+        except (OSError,subprocess.SubprocessError):continue
+    # Preserve the actionable old-version error at connection time.
+    return first
 
 
 def command(binary,folder,schema,output,request):
@@ -57,7 +83,7 @@ class CodexAnswerProvider:
         try:
             version=subprocess.run([self.binary,'--version'],capture_output=True,text=True,timeout=4)
             match=re.search(r'codex-cli (\d+)\.(\d+)\.(\d+)',version.stdout)
-            if version.returncode or not match or tuple(map(int,match.groups()))<(0,167,1):
+            if version.returncode or not match or tuple(map(int,match.groups()))<MIN_VERSION:
                 raise ValueError('Update Codex before connecting')
             auth=subprocess.run([self.binary,'login','status'],capture_output=True,text=True,timeout=4)
             if auth.returncode or 'Logged in using ChatGPT' not in auth.stdout+auth.stderr:

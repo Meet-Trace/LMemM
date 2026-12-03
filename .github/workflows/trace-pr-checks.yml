@@ -1,0 +1,46 @@
+name: Trace PR checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trace-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    name: macOS focused checks
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src:tests
+      LMEMM_NO_CODEX: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest test_codex_answer_provider test_answer_runtime test_assistant_memory_bridge test_assistant_live_controller test_assistant_editing
+      - run: python scripts/check_assistant_roundtrip.py
+      - run: python scripts/check_assistant_ranking.py
+  full:
+    name: macOS full suite (known baseline failures visible)
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LMEMM_NO_CODEX: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Full isolated suite; no failure suppression
+        run: python scripts/run_tests.py -v

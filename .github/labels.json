@@ -1,0 +1,37 @@
+[
+  {
+    "name": "assistant",
+    "color": "3B82F6",
+    "description": "Retrieval and cited assistant experience"
+  },
+  {
+    "name": "memory",
+    "color": "8B5CF6",
+    "description": "Observations, Moments, Activities and hierarchy"
+  },
+  {
+    "name": "bridge",
+    "color": "0D9488",
+    "description": "Shared source identity and assistant-memory interface"
+  },
+  {
+    "name": "packaging",
+    "color": "D97706",
+    "description": "Standalone builds and packaged qualification"
+  },
+  {
+    "name": "privacy",
+    "color": "DC2626",
+    "description": "Authorization, disclosure, capture and deletion"
+  },
+  {
+    "name": "eval",
+    "color": "16A34A",
+    "description": "Relevance, grouping and answer entailment evaluation"
+  },
+  {
+    "name": "ui",
+    "color": "DB2777",
+    "description": "Native interaction, rendering and user framing"
+  }
+]

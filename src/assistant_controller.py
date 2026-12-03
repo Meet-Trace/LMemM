@@ -301,7 +301,7 @@ class AssistantController:
                 if (not isinstance(value,dict) or type(value.get('policy_revision')) is not int
                     or not isinstance(value.get('service_epoch'),str)):
                     self._clear('error');continue
-                current=(value['service_epoch'],value['policy_revision']);self.last_status=self.clock()
+                current=(value['service_epoch'],value['policy_revision'],value.get('memory_bridge_revision'));self.last_status=self.clock()
                 if self.service_epoch is not None and self.service_epoch!=current[0]:
                     self.service_epoch=current[0];self._clear('stale');continue
                 self.service_epoch=current[0]
@@ -309,6 +309,10 @@ class AssistantController:
                     if current!=self.packet_token:self._clear('stale')
                     continue
                 if current[1]!=token['revision']:
+                    self._clear('stale');continue
+                packet=token['payload'].get('context',{}) if token['kind']=='preparation' else token['payload'] if token['kind']=='packet' else self.packet or {}
+                expected=packet.get('coverage',{}).get('memory_bridge_revision')
+                if expected is not None and current[2]!=expected:
                     self._clear('stale');continue
                 if token['kind']=='answer':
                     self.answer=token['payload'];self._state('answer')
@@ -325,6 +329,9 @@ class AssistantController:
                     self._state(self.packet['status'])
                 else:
                     self.source=token['payload'];action=token['extra']['action']
+                    matching=next((e for e in (self.packet or {}).get('evidence',[])
+                        if (e['project_id'],e['citation_id'])==(self.source['project_id'],self.source['citation_id'])),{})
+                    self.source=dict(self.source,memory_chain=matching.get('memory_chain'))
                     try:
                         if action=='copy' and self.on_copy:self.on_copy(self.source['text'])
                         if action=='open' and self.on_open:self.on_open(self.source)

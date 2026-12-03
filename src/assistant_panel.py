@@ -8,6 +8,7 @@ from AppKit import (NSPanel, NSView, NSApplication, NSColor, NSMakeRect, NSMakeS
     NSWindowStyleMaskTitled, NSWindowStyleMaskClosable, NSBackingStoreBuffered,
     NSFloatingWindowLevel, NSPasteboard, NSWorkspace, NSMenu, NSMenuItem, NSPopUpButton)
 import setup_kit as kit
+from semantic_memory.assistant_memory_bridge import describe as describe_chain
 
 
 class _AssistantRoot(NSView):
@@ -69,6 +70,9 @@ def disclosure_text(preparation):
     if current:parts+=['','[C0] Context you supplied',current['text']]
     for n,entry in enumerate(packet['evidence'],1):
         parts+=['','[S'+str(n)+'] '+(entry.get('title') or source_title(entry)),source_meta(entry),entry['text']]
+        if entry.get('memory_chain'):
+            import json
+            parts+=['Memory link (purpose is inferred)',json.dumps(entry['memory_chain'],ensure_ascii=False,sort_keys=True)]
     if not packet['evidence']:parts+=['','No saved sources matched. Only your question and supplied context are included.']
     return '\n'.join(parts)
 
@@ -228,7 +232,9 @@ class AssistantPanel:
             title_h=kit.put_text(content,source_title(source),0,48,670,18,600)
             kit.put_text(content,source_meta(source),0,54+title_h,670,12,color=kit.mute(),height=23)
             y=90+title_h
-            text=source['text'];height=max(100,kit.text_height(text,14,400,660)+25)
+            text=source['text']
+            if source.get('memory_chain'):text+='\n\n'+describe_chain(source['memory_chain'])+'\nMoment file: '+source['memory_chain']['moment_file']+'\nRetained Moment text:\n'+source['memory_chain']['moment_text']
+            height=max(100,kit.text_height(text,14,400,660)+25)
             native=NSTextView.alloc().initWithFrame_(NSMakeRect(0,y,670,height))
             native.setEditable_(False);native.setSelectable_(True);native.setRichText_(False)
             native.setFont_(kit.font(14));native.setTextColor_(kit.ink());native.setDrawsBackground_(False)
@@ -239,14 +245,17 @@ class AssistantPanel:
         elif entries:
             y=0
             for entry in entries:
-                card=_AssistantCard.alloc().initWithFrame_(NSMakeRect(0,y,680,142));content.addSubview_(card)
+                link=describe_chain(entry.get('memory_chain'))
+                link_h=kit.text_height(link,12,400,630)+16 if link else 0
+                card=_AssistantCard.alloc().initWithFrame_(NSMakeRect(0,y,680,142+link_h));content.addSubview_(card)
                 kit.put_text(card,source_title(entry),16,12,470,15,600,height=25,wrap=False)
                 kit.put_text(card,source_meta(entry),16,41,630,12,color=kit.mute(),height=22,wrap=False)
                 excerpt=' '.join(entry['text'].split())
                 excerpt=excerpt if len(excerpt)<=190 else excerpt[:187]+'…'
                 kit.put_text(card,excerpt,16,72,630,14,height=60)
+                if link:kit.put_text(card,link,16,132,630,12,color=kit.mute(),height=link_h)
                 kit.button(card,'Inspect',558,10,105,30,lambda e=entry:self._source(e),kind='quiet',size=12)
-                y+=154
+                y+=154+link_h
             content.setFrameSize_(NSMakeSize(680,max(self._result_height,y)))
         else:
             headline='What would you like to pick back up?'
@@ -313,6 +322,8 @@ class AssistantPanel:
             kit.put_text(content,'[S'+str(n)+'] '+source_title(entry),0,y,535,13,600,height=26,wrap=False)
             kit.button(content,'Inspect',555,y,115,28,lambda e=entry:self._source(e),kind='quiet',size=12,enabled=not view['busy'])
             y+=40
+            link=describe_chain(entry.get('memory_chain'))
+            if link:y+=kit.put_text(content,link,0,y,670,12,color=kit.mute())+12
         content.setFrameSize_(NSMakeSize(680,max(self._result_height,y+12)))
 
     def _connect(self):self.controller.connect_provider();self.refresh()

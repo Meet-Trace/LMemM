@@ -7,7 +7,7 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit,unquote
 
-METHOD='local-lexical-v1'
+METHOD='local-lexical-chain-v2'
 
 
 def _words(text):
@@ -35,9 +35,12 @@ def rank_evidence(query,candidates,preferred_project_id=None):
         body=_words(e.text);title=_words(e.title);name=_words(_basename(e.locator))
         body_set=frozenset(body);title_set=frozenset(title);name_set=frozenset(name)
         exact=bool(words and (words==title or words==name))
+        chain=getattr(e,'memory_chain',None)
+        chain_set=frozenset(_words(chain.moment_text+' '+(chain.purpose or '')+' '+chain.project_name)) if chain else frozenset()
         # Token boundaries prevent 'sql' matching 'SQLite' or path query strings.
         phrase=bool(words and (' '+ ' '.join(words)+' ') in (' '+' '.join(body)+' '))
-        return (-int(exact),-len(wanted&(body_set|title_set|name_set)),
+        return (-int(exact),-len(wanted&(body_set|title_set|name_set|chain_set)),
+                -len(wanted&chain_set),
                 -len(wanted&body_set),-int(phrase),-len(wanted&title_set),
                 e.project_id!=preferred_project_id,local_rank,
                 e.project_id,e.citation_id,e.chunk_id)

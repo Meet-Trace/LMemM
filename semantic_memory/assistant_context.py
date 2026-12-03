@@ -30,6 +30,7 @@ class AssistantEvidence:
     truncated: bool
     title: str
     url: str | None
+    memory_chain: object = None
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class AssistantContext:
     modes: tuple[tuple[str, str], ...]
     status: str
     candidate_count: int = 0
+    bridge_revision: str | None = None
 
 
 def _text(value, limit):
@@ -103,18 +105,26 @@ def retrieve(store, backend, ctx, question, *, current_text=None, preferred_proj
     evidence=[];seen=set();resolved=[]
     with store.lock:
         if _projects(store,ctx)!=pids or revision(store.connection)!=policy:raise ValueError('unavailable')
+        bridge=getattr(store,'assistant_memory_bridge',None)
+        bridge_revision=None;chains={}
+        if bridge is not None:
+            bridge_revision,extra=bridge.candidates(store,ctx,pids,query)
+            for rank,(hit,chain) in enumerate(extra):
+                chains[(chain.project_id,hit.citation_id)]=chain
+                candidates.append((rank,chain.project_id,hit))
         for rank,pid,hit in candidates:
             detail=resolve_source(store,ctx,pid,hit.citation_id)
             if detail is None:continue
             resolved.append((rank,AssistantEvidence(pid,hit.chunk_id,hit.citation_id,hit.text,detail.locator,
-                detail.at,detail.origin_type,hit.truncated,detail.title,detail.url)))
+                detail.at,detail.origin_type,hit.truncated,detail.title,detail.url,
+                chains.get((pid,hit.citation_id)))))
         for _,item in rank_evidence(query,resolved,preferred_project_id):
             if (item.project_id,item.citation_id) in seen:continue
             evidence.append(item)
             seen.add((item.project_id,item.citation_id))
             if len(evidence)==limit:break
         status='needs_context' if not query else 'ready' if evidence else 'no_history'
-        return AssistantContext(question,current_text,policy,pids,tuple(evidence),tuple(modes),status,len(resolved))
+        return AssistantContext(question,current_text,policy,pids,tuple(evidence),tuple(modes),status,len(resolved),bridge_revision)
 
 
 def serialize(store, ctx, result):
@@ -123,6 +133,9 @@ def serialize(store, ctx, result):
     with store.lock:
         if revision(store.connection)!=result.policy_revision or _projects(store,ctx)!=result.project_ids:
             raise ValueError('unavailable')
+        bridge=getattr(store,'assistant_memory_bridge',None)
+        if result.bridge_revision is not None:
+            if bridge is None or bridge.revision()!=result.bridge_revision:raise ValueError('unavailable')
         for item in result.evidence:
             detail=resolve_source(store,ctx,item.project_id,item.citation_id)
             if detail is None or item.text not in detail.text:raise ValueError('unavailable')
@@ -134,6 +147,7 @@ def serialize(store, ctx, result):
              'coverage':{'authorized_projects':len(result.project_ids),'searched_projects':len(result.modes),
                          'modes':dict(result.modes),'packet_truncated':False,
                          'matching_is_not_an_answer':True,'ranking':METHOD,
+                         'memory_bridge_revision':result.bridge_revision,
                          'candidates_considered':result.candidate_count}}
         def encode():return json.dumps(doc,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
         raw=encode()

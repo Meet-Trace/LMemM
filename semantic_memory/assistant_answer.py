@@ -21,7 +21,10 @@ Kinds: supported (source-based statement), inference (explicit interpretation),
 suggestion (unconfirmed possible next step). Supported and inference blocks must
 cite supplied S labels, or C0 for the user's current context when available.
 Suggestions may have no citations. When evidence is missing or contradictory,
-say so and keep uncertainty explicit. A valid citation is not proof of truth.'''
+say so and keep uncertainty explicit. memory_chain purpose is an inferred
+interpretation, never a confirmed goal or saved decision; describe it only in
+an inference block. Activity identity is scoped to its interim snapshot.
+A valid citation is not proof of truth.'''
 
 
 @dataclass(frozen=True)
@@ -77,8 +80,10 @@ def prepare_answer(store,ctx,context):
     sources=[];refs=[]
     for n,e in enumerate(packet['evidence'],1):
         label='S'+str(n)
-        sources.append(dict(label=label,text=e['text'],title=e['title'],at=e['at'],
-                            origin=e['origin_type'],truncated=e['truncated']))
+        source=dict(label=label,text=e['text'],title=e['title'],at=e['at'],
+                    origin=e['origin_type'],truncated=e['truncated'])
+        if e.get('memory_chain'):source['memory_chain']=e['memory_chain']
+        sources.append(source)
         refs.append(Reference(label,e['project_id'],e['citation_id']))
     current=context.current_text
     if current and current.strip():refs.append(Reference('C0',None,None))

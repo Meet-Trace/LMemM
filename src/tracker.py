@@ -152,6 +152,9 @@ class Tracker:
         self.memory_client = None
         self.memory_events = []
         self.memory_controller = None
+        self.assistant_controller = self.assistant_panel = None
+        self.assistant_requested = False
+        self.assistant_hotkey_ok = False
         self.main_window = None              # the window (window.py), made the first time it is opened
         self.page_data_said = False
         self.menu_refreshed = 0.0
@@ -379,6 +382,7 @@ class Tracker:
 
     def set_flag(self, k, v):
         self.flags[k] = v
+        if v and getattr(self,"assistant_panel",None):self.assistant_panel.close()
         if v and self.memory_client:
             self.memory_client.request("pause", {"reason": "System " + k}, "system-pause")
         if v:
@@ -388,16 +392,34 @@ class Tracker:
         else:
             self.trigger("wake")
 
+    def poll_memory(self):
+        if self.memory_client:
+            events=self.memory_client.poll()
+            if self.memory_controller:self.memory_controller.poll(events)
+            else:self.memory_events.extend(e for e in events if not str(e.get("id","")).startswith("trace-assistant-"))
+            if self.assistant_controller:self.assistant_controller.poll(events)
+        if self.assistant_panel:self.assistant_panel.refresh()
+
+    def open_assistant(self):
+        """Explicit-input retrieval only: opening never reads the current window."""
+        if any(self.flags.values()):return
+        if self.assistant_panel is None:
+            from assistant_controller import AssistantController
+            from assistant_panel import AssistantPanel,copy_source,open_original
+            self.assistant_controller=AssistantController(self.start_memory,on_copy=copy_source,on_open=open_original)
+            self.assistant_panel=AssistantPanel(self.assistant_controller,project_names=lambda:{
+                pid:p['name'] for pid,p in self.page_data()[0]['projects'].items()})
+        self.assistant_panel.show()
+
     def tick(self):
         """One pass of the main loop (~4x a second)."""
         if self.quit_requested:
             raise KeyboardInterrupt
         self.process_control()
-        if self.memory_client:
-            events=self.memory_client.poll()
-            if self.memory_controller:
-                self.memory_controller.poll(events)
-            else:self.memory_events.extend(events)
+        if self.assistant_requested:
+            self.assistant_requested = False
+            if not any(self.flags.values()):self.open_assistant()
+        self.poll_memory()
         self.poll_input()
         self.maintain()
         if self.widget:
@@ -414,7 +436,7 @@ class Tracker:
                 self.menu_reported = True               # after the run loop has laid the bar out
                 say(f"Menu-bar item, 4s later: {self.menubar.where()}")
             status = self.widget_status()
-            self.menubar.update(menu_model.view(status, self.watch_apps, hotkey=dictation.HOTKEY_LABEL))
+            self.menubar.update(menu_model.view(status, self.watch_apps, hotkey=dictation.HOTKEY_LABEL, assistant_hotkey=dictation.ASSISTANT_HOTKEY_LABEL if self.assistant_hotkey_ok else None))
             if self.main_window and self.main_window.visible():
                 self.main_window.update(self.window_view(status))
         if self.main_window:
@@ -849,6 +871,8 @@ class Tracker:
         subprocess.run(["open", "-R", config.paths().items_file], check=False)
 
     def menu_pick(self, row):
+        if row == "ask_trace":
+            self.open_assistant();return
         """A row of the menu-bar item was clicked (menu_model.view lists the ids)."""
         kind = menu_model.pause_kind(row)
         if kind:
@@ -1700,6 +1724,7 @@ class Tracker:
         if (Path(p.semantic_dir) / "memory.sqlite").exists():
             self.start_memory()
         hotkey_ok = dictation.register_hotkey(lambda: setattr(self, "note_request", True))
+        self.assistant_hotkey_ok = dictation.register_assistant_hotkey(lambda: setattr(self,"assistant_requested",True))
         dictation.ensure_listener()        # build the speech helper now, not on first ⌃⌥N
         if self.show_widget:
             self.widget = widget.Widget(self.widget_card, self.widget_tick,
@@ -1788,6 +1813,8 @@ class Tracker:
         return self.memory_client
 
     def finish(self):
+        if self.assistant_panel:self.assistant_panel.close()
+        dictation.release_assistant_hotkey()
         p = config.paths()
         if self.memory_client:
             self.memory_client.stop()

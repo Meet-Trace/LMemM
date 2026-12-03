@@ -98,13 +98,14 @@ def access_action(status):
     return "mic" if status.get("mic_off") else "ok"
 
 
-def rows_for(status, now, hotkey="⌃⌥N"):
+def rows_for(status, now, hotkey="⌃⌥N", assistant_hotkey="⌃⌥Space"):
     kind = status.get("paused")
     rows = []
     if not status.get("screen", True) and status.get("restart"):
         rows += [{"id": "restart", "title": "Restart LMemM"}, DIVIDER]
     waiting = status.get("suggestions", 0)
     rows += [{"id": "open", "title": "Open LMemM", **({"detail": f"{waiting} suggestion{'s' * (waiting != 1)}"} if waiting else {})},
+             {"id": "ask_trace", "title": "Ask Trace", **({"detail": assistant_hotkey} if assistant_hotkey else {})},
              {"id": "add_note", "title": "Add a note", "detail": hotkey}, DIVIDER]
     if kind == "manual":
         rows += [{"id": "resume", "title": "Resume LMemM"}, DIVIDER]
@@ -140,7 +141,7 @@ def delete_words(plan):
             "LMemM restarts and asks you to set up again. This cannot be undone.")
 
 
-def view(status, watch_apps=(), now=None, hotkey="⌃⌥N"):
+def view(status, watch_apps=(), now=None, hotkey="⌃⌥N", assistant_hotkey="⌃⌥Space"):
     """The whole menu-bar item: {"mark", "tone", "title", "line", "icon", "rows"}.
     tone is "ok", "red" or "grey" (the colour of the dot beside the title). rows are the
     clickable lines, top to bottom; {"id": "-"} is a divider."""
@@ -148,7 +149,7 @@ def view(status, watch_apps=(), now=None, hotkey="⌃⌥N"):
     spec = icon_spec(mark)
     now = now or datetime.now()
     return {"mark": mark, "tone": spec["badge"] or "ok", "title": title, "line": line, "icon": spec,
-            "rows": rows_for(status, now, hotkey)}
+            "rows": rows_for(status, now, hotkey, assistant_hotkey)}
 
 
 def signature(v):

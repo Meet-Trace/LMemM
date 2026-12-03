@@ -27,7 +27,7 @@ _fonts = {}
 
 # ---------------------------------------------------------------- colour
 
-ACCENT = (0.17, 0.40, 0.92)                          # a calm blue, in place of the pill's orange (= palette.ACCENT)
+ACCENT = (0.208, 0.388, 0.914)                          # a calm blue, in place of the pill's orange (= palette.ACCENT)
 
 
 def accent(alpha=1.0):

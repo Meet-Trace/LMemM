@@ -93,7 +93,7 @@ class MemoryClient:
         self._check_child()
         if not self.started and not self.failed:self.start()
         if not self.stopping:
-            control=method in {'pause','resume','revoke_agent','revoke_project','begin_note_mutation','reconcile_notes'}
+            control=method in {'pause','resume','revoke_agent','revoke_project','begin_note_mutation','reconcile_notes','cancel_assistant_answer'}
             executor=self.controls if control else self.executor
             slots=self.control_slots if control else self.query_slots
             if not slots.acquire(blocking=False):

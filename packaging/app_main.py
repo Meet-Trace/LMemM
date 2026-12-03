@@ -34,7 +34,8 @@ if __name__ == "__main__":
         import runpy
         mode=sys.argv[2];sys.argv=sys.argv[2:]
         scripts={'memory-service':'scripts/project_memory_service.py','embedding-service':'scripts/local_embedding_server.py',
-                 'mcp':'scripts/project_memory_mcp.py','permission-probe':'scripts/probe_permissions.py','browser-host':'packaging/browser_host_main.py'}
+                 'mcp':'scripts/project_memory_mcp.py','permission-probe':'scripts/probe_permissions.py','browser-host':'packaging/browser_host_main.py',
+                 'assistant-check':'scripts/verify_packaged_assistant.py','assistant-acceptance':'scripts/run_retrieval_acceptance.py'}
         if mode in scripts:runpy.run_path(os.path.join(os.getcwd(),scripts[mode]),run_name='__main__')
         elif mode=='diagnostics':
             import json,config,numpy,PIL,mcp,AppKit,Quartz,ApplicationServices

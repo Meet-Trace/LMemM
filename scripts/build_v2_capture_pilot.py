@@ -4,6 +4,7 @@ Does not run capture, grant permissions, install launch agents, replace apps, or
 modify the donor runtime. Keep generated bundles and evidence out of Git.
 """
 import argparse
+import io
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import plistlib
 import re
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 PRODUCER = 'c612be79c3dd25294192bf867cba6e1918705875'
@@ -36,6 +38,21 @@ def _engine_files(root):
     if '__init__.py' not in found:
         raise ValueError('Missing V2 producer package')
     return found
+
+
+def verify_producer(source):
+    archive = subprocess.check_output(['git', 'archive', PRODUCER, 'trace_v2'], cwd=source)
+    expected = {}
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tree:
+        for member in tree:
+            if member.isfile():
+                name = str(Path(member.name).relative_to('trace_v2'))
+                expected[name] = hashlib.sha256(tree.extractfile(member).read()).hexdigest()
+            elif member.issym() or member.islnk():
+                raise ValueError('Pinned producer must not contain links')
+    if _engine_files(Path(source)) != expected:
+        raise ValueError('Working V2 source differs from the exact pinned Git tree')
+    return True
 
 
 def stage_bundle(runtime, source, output, *, source_revision):
@@ -104,6 +121,7 @@ def main(argv=None):
         raise FileExistsError('Refusing to replace an existing pilot bundle')
     identity = signing_identity()
     subprocess.run(['codesign', '--verify', '--deep', '--strict', str(args.runtime)], check=True)
+    verify_producer(source)
     # V2 engine remains the producer's exact committed tree; pilot code lives separately.
     for command in (['git', 'diff', '--exit-code', PRODUCER, 'HEAD', '--', 'trace_v2'],
                     ['git', 'diff', '--exit-code', '--', 'trace_v2']):

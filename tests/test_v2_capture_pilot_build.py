@@ -3,6 +3,8 @@ import hashlib
 import json
 import plistlib
 import sys
+import subprocess
+from unittest import mock
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +45,19 @@ class PilotBuild(unittest.TestCase):
             target=root/'pilot.app'
             with self.assertRaises(ValueError):builder.stage_bundle(runtime,source,target,source_revision='fixture')
             self.assertFalse(target.exists())
+
+    def test_untracked_engine_code_cannot_claim_the_pinned_producer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);runtime,source=self.fixture(root)
+            subprocess.run(['git','init','-q'],cwd=source,check=True)
+            subprocess.run(['git','add','trace_v2'],cwd=source,check=True)
+            subprocess.run(['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
+                            'commit','-qm','Fixture producer'],cwd=source,check=True)
+            revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
+            with mock.patch.object(builder,'PRODUCER',revision):
+                self.assertTrue(builder.verify_producer(source))
+                (source/'trace_v2/untracked.py').write_text('unexpected code')
+                with self.assertRaises(ValueError):builder.verify_producer(source)
 
     def test_existing_destination_is_never_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:
